@@ -60,7 +60,7 @@
 
   <div id="backdrop-lateral" onclick="fecharBarraLateral()" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs z-40 hidden md:hidden"></div>
 
-  <!-- BARRA LATERAL ESCURA -->
+  <!-- BARRA LATERAL ESCURA (SEM DESPESAS) -->
   <aside id="barra-lateral" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#1C1E1D] text-stone-300 h-screen select-none border-r border-stone-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 flex flex-col justify-between p-5">
     <div class="space-y-6">
       <div class="flex items-center justify-between px-1">
@@ -90,9 +90,6 @@
         </button>
         <button onclick="trocarAbaMobile('manutencoes')" id="btn-manutencoes" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50">
           <i data-lucide="wrench" class="w-4 h-4"></i><span>Manutenções & Fotos</span>
-        </button>
-        <button onclick="trocarAbaMobile('gastos')" id="btn-gastos" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50">
-          <i data-lucide="receipt" class="w-4 h-4"></i><span>Despesas e registros</span>
         </button>
         <button onclick="trocarAbaMobile('veiculos')" id="btn-veiculos" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50">
           <i data-lucide="truck" class="w-4 h-4"></i><span>Frota e equipamentos</span>
@@ -141,7 +138,7 @@
 
     <div class="flex-1 p-4 sm:p-6 md:p-12 max-w-5xl w-full mx-auto">
 
-      <!-- ABA 1: ASSISTENTE (TELA LIMPA COM 3 CARDS) -->
+      <!-- ABA 1: ASSISTENTE (CARDS FOCADOS EM OPERAÇÃO E MANUTENÇÃO) -->
       <section id="aba-assistente" class="space-y-6 md:space-y-8">
         <div class="flex items-center justify-between text-[11px] text-stone-400">
           <span class="font-bold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
@@ -159,43 +156,44 @@
           <h2 class="text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-stone-900 leading-[1.15]">
             O que vamos<br><span class="text-stone-400 font-light italic">organizar</span> <span class="text-stone-500 font-normal">hoje?</span>
           </h2>
-          <p class="text-xs text-stone-500 max-w-md">Frota, despesas e documentos organizados. Seu próximo registro começa por aqui.</p>
+          <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
         </div>
 
+        <!-- 3 CARDS DIRETOS E OPERACIONAIS -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 pt-2">
-          <button onclick="abrirModalGasto()" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3">
-                <i data-lucide="receipt" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i>
-                <div>
-                  <h3 class="text-xs font-bold text-stone-900">Lançar uma despesa</h3>
-                  <p class="text-[11px] text-stone-400 mt-0.5">Gastos e compras da operação</p>
-                </div>
-              </div>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-800"></i>
-            </div>
-          </button>
-
           <button onclick="abrirModalManutencao()" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
                 <i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i>
                 <div>
                   <h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3>
-                  <p class="text-[11px] text-stone-400 mt-0.5">Serviços, fotos e notas</p>
+                  <p class="text-[11px] text-stone-400 mt-0.5">Registrar serviços, fotos e peças</p>
                 </div>
               </div>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-800"></i>
             </div>
           </button>
 
-          <button onclick="trocarAba('dashboard')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+          <button onclick="trocarAba('veiculos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
-                <i data-lucide="trending-up" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i>
+                <i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i>
                 <div>
-                  <h3 class="text-xs font-bold text-stone-900">Consultar os gastos</h3>
-                  <p class="text-[11px] text-stone-400 mt-0.5">Acompanhe os custos do mês</p>
+                  <h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3>
+                  <p class="text-[11px] text-stone-400 mt-0.5">Gerenciar horímetros e caminhões</p>
+                </div>
+              </div>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-800"></i>
+            </div>
+          </button>
+
+          <button onclick="trocarAba('documentos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i>
+                <div>
+                  <h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3>
+                  <p class="text-[11px] text-stone-400 mt-0.5">Porta-luvas com CRLV e laudos</p>
                 </div>
               </div>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300 group-hover:text-stone-800"></i>
@@ -206,57 +204,36 @@
 
       <!-- ABA 2: VISÃO GERAL -->
       <section id="aba-dashboard" class="space-y-6 hidden">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs">
-            <div class="text-[10px] font-bold text-stone-400 uppercase">Gastos no Mês</div>
-            <div id="kpi-gastos" class="text-2xl font-bold text-stone-900 mt-2">R$ 0,00</div>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs">
             <div class="text-[10px] font-bold text-stone-400 uppercase">Manutenções Registradas</div>
             <div id="kpi-manutencoes" class="text-2xl font-bold text-stone-900 mt-2">0</div>
           </div>
           <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs">
-            <div class="text-[10px] font-bold text-amber-600 uppercase">Próximas (15 dias)</div>
+            <div class="text-[10px] font-bold text-amber-600 uppercase">Próximas Revisões (15 dias)</div>
             <div id="kpi-proximas" class="text-2xl font-bold text-amber-600 mt-2">0</div>
           </div>
           <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs">
-            <div class="text-[10px] font-bold text-red-600 uppercase">Atrasadas</div>
+            <div class="text-[10px] font-bold text-red-600 uppercase">Revisões Atrasadas</div>
             <div id="kpi-atrasadas" class="text-2xl font-bold text-red-600 mt-2">0</div>
           </div>
         </div>
         <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs">
-          <h3 class="text-xs font-bold text-stone-900 uppercase mb-3">Últimos Lançamentos</h3>
+          <h3 class="text-xs font-bold text-stone-900 uppercase mb-3">Últimas Manutenções Realizadas</h3>
           <div id="ultimos-gastos-lista" class="divide-y divide-stone-100 text-xs"></div>
         </div>
       </section>
 
-      <!-- ABA 3: MANUTENÇÕES (COM BOTÃO EDITAR ✏️ E VISUALIZADOR DE FOTOS/PDFS) -->
+      <!-- ABA 3: MANUTENÇÕES COM GALERIA DE FOTOS E BOTÃO EDITAR -->
       <section id="aba-manutencoes" class="space-y-4 hidden">
         <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-bold text-stone-900">Manutenções & Histórico</h2><p class="text-xs text-stone-400">Toque nas fotos para ver em tela cheia ou no lápis ✏️ para editar.</p></div>
+          <div><h2 class="text-lg font-bold text-stone-900">Manutenções & Histórico Técnico</h2><p class="text-xs text-stone-400">Toque nas fotos para ampliar ou no lápis ✏️ para editar.</p></div>
           <button onclick="abrirModalManutencao()" class="px-4 py-2 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">+ Nova Manutenção</button>
         </div>
         <div id="lista-manutencoes" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- ABA 4: GASTOS -->
-      <section id="aba-gastos" class="space-y-4 hidden">
-        <div class="flex items-center justify-between">
-          <div><h2 class="text-lg font-bold text-stone-900">Despesas & Registros</h2><p class="text-xs text-stone-400">Controle financeiro por tópicos.</p></div>
-          <button onclick="abrirModalGasto()" class="px-4 py-2 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">+ Novo Gasto</button>
-        </div>
-        <div id="grade-topicos-categorias" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-        <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-2xs">
-          <table class="w-full text-left text-xs min-w-[500px]">
-            <thead class="bg-stone-50 border-b border-stone-200 text-stone-500 font-bold uppercase">
-              <tr><th class="p-3">Descrição</th><th class="p-3">Tópico</th><th class="p-3">Data</th><th class="p-3">Valor</th><th class="p-3 text-right">Ação</th></tr>
-            </thead>
-            <tbody id="tabela-gastos" class="divide-y divide-stone-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ABA 5: VEÍCULOS -->
+      <!-- ABA 4: VEÍCULOS -->
       <section id="aba-veiculos" class="space-y-4 hidden">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-stone-900">Frota e Equipamentos</h2>
@@ -265,7 +242,7 @@
         <div id="lista-veiculos" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ABA 6: DOCUMENTOS -->
+      <!-- ABA 5: DOCUMENTOS -->
       <section id="aba-documentos" class="space-y-4 hidden">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-stone-900">Documentos por Placa</h2>
@@ -306,8 +283,8 @@
     const SUPABASE_ANON_KEY = "sb_publishable_O2NXNhKiw5ism295beG6aA_-UNynzkG";
 
     const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos', categoriaFiltroAtual = 'todas';
-    let veiculosCache = [], gastosCache = [], manutencoesCache = [], documentosCache = [];
+    let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos';
+    let veiculosCache = [], manutencoesCache = [], documentosCache = [];
     window.anexosMemoria = {};
 
     function abrirBarraLateral() { document.getElementById('barra-lateral').classList.remove('-translate-x-full'); document.getElementById('backdrop-lateral').classList.remove('hidden'); }
@@ -358,6 +335,7 @@
     function alternarContextoDrop() { document.getElementById('drop-ambiente').classList.toggle('hidden'); }
     function selecionarAmbiente(amb) {
       ambienteAtual = amb;
+      placaFiltroAtual = 'todos';
       const nome = amb === 'empresa' ? 'ER Guindastes' : 'Pessoa Física';
       document.getElementById('label-ambiente').innerText = nome;
       document.getElementById('label-ambiente-mobile').innerText = nome;
@@ -370,8 +348,6 @@
       try {
         const { data: vData } = await sbClient.from('veiculos').select('*').eq('ambiente', ambienteAtual).order('nome');
         veiculosCache = vData || [];
-        const { data: gData } = await sbClient.from('gastos').select('*').eq('ambiente', ambienteAtual).order('data', { ascending: false });
-        gastosCache = gData || [];
         const { data: mData } = await sbClient.from('manutencoes').select('*, veiculos(nome, placa)').eq('ambiente', ambienteAtual).order('data_manutencao', { ascending: false });
         manutencoesCache = mData || [];
         const { data: dData } = await sbClient.from('documentos').select('*, veiculos(nome, placa)').eq('ambiente', ambienteAtual).order('created_at', { ascending: false });
@@ -379,7 +355,6 @@
 
         renderizarDashboard();
         renderizarManutencoes();
-        renderizarGastos();
         renderizarVeiculos();
         renderizarDocumentos();
         lucide.createIcons();
@@ -387,8 +362,6 @@
     }
 
     function renderizarDashboard() {
-      const total = gastosCache.reduce((acc, g) => acc + Number(g.valor), 0);
-      document.getElementById('kpi-gastos').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(total);
       document.getElementById('kpi-manutencoes').innerText = manutencoesCache.length;
 
       let atrasadas = 0, proximas = 0, hoje = new Date();
@@ -401,13 +374,15 @@
       document.getElementById('kpi-proximas').innerText = proximas;
       document.getElementById('kpi-atrasadas').innerText = atrasadas;
 
-      const ultimos = gastosCache.slice(0, 5);
-      document.getElementById('ultimos-gastos-lista').innerHTML = ultimos.map(g => `
-        <div class="py-2 flex justify-between"><div><b>${g.descricao}</b><div class="text-[10px] text-stone-400">${g.data} • ${g.categoria}</div></div><b>${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(g.valor)}</b></div>
-      `).join('') || '<div class="py-4 text-center text-stone-400">Nenhum gasto registrado.</div>';
+      const ultimos = manutencoesCache.slice(0, 5);
+      document.getElementById('ultimos-gastos-lista').innerHTML = ultimos.map(m => `
+        <div class="py-2.5 flex justify-between items-center">
+          <div><b>${m.descricao_servico}</b><div class="text-[10px] text-stone-400">${m.data_manutencao} • ${m.veiculos?.nome || 'Veículo'}</div></div>
+          <b>${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0)}</b>
+        </div>
+      `).join('') || '<div class="py-4 text-center text-stone-400">Nenhuma manutenção recente.</div>';
     }
 
-    // ================= PARSER BLINDADO DE ANEXOS (RECONHECE FOTOS E PDFS ANTIGOS E NOVOS) =================
     function extrairAnexosManutencao(m) {
       const raw = m.comprovante_url || m.arquivo_url;
       if (!raw) return [];
@@ -423,10 +398,9 @@
         }
       } catch(e) {}
       const isPdf = raw.toLowerCase().includes('.pdf');
-      return [{ nome: isPdf ? 'Documento / Nota Fiscal' : 'Foto da Peça / Serviço', url: raw, tipo: isPdf ? 'pdf' : 'image', path: '' }];
+      return [{ nome: isPdf ? 'Nota Fiscal PDF' : 'Foto da Peça', url: raw, tipo: isPdf ? 'pdf' : 'image', path: '' }];
     }
 
-    // ================= MANUTENÇÕES COM BOTÃO EDITAR ✏️ E GALERIA CORRIGIDA =================
     function renderizarManutencoes() {
       const lista = document.getElementById('lista-manutencoes');
       if (manutencoesCache.length === 0) { 
@@ -446,7 +420,6 @@
                 <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider">${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'S/P'})</span>
                 <h3 class="text-sm font-bold text-stone-900 mt-0.5">${m.descricao_servico}</h3>
               </div>
-              <!-- BOTÃO DE EDITAR ✏️ E EXCLUIR 🗑️ -->
               <div class="flex items-center gap-1">
                 <button onclick="editarManutencao('${m.id}')" title="Editar Manutenção e Anexos" class="text-stone-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-stone-100 transition">
                   <i data-lucide="edit-3" class="w-4 h-4"></i>
@@ -459,12 +432,11 @@
 
             <div class="grid grid-cols-2 gap-2 text-xs text-stone-600 pt-2 border-t">
               <div>Data: <span class="font-semibold text-stone-800">${m.data_manutencao}</span></div>
-              <div>KM: <span class="font-semibold text-stone-800">${m.km_horimetro}</span></div>
+              <div>KM/Horímetro: <span class="font-semibold text-stone-800">${m.km_horimetro}</span></div>
               <div>Oficina: <span class="font-semibold text-stone-800">${m.oficina_fornecedor || '—'}</span></div>
-              <div>Valor: <span class="font-bold text-stone-950">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor)}</span></div>
+              <div>Valor: <span class="font-bold text-stone-950">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0)}</span></div>
             </div>
 
-            <!-- EXIBIÇÃO DE FOTOS E PDFS -->
             ${anexos.length > 0 ? `
               <div class="pt-2 border-t space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center gap-1">
@@ -507,14 +479,13 @@
     }
     function fecharFotoViewer() { document.getElementById('modal-foto-viewer').classList.add('hidden'); }
 
-    // ================= MODAL DE REGISTRAR MANUTENÇÃO (SUPORTA FOTOS E PDFS JUNTOS) =================
     function abrirModalManutencao() {
       document.getElementById('modal-titulo').innerText = "Registrar Manutenção & Fotos";
       let opts = veiculosCache.map(v => `<option value="${v.id}">${v.nome} (${v.placa || 'S/P'})</option>`).join('');
       document.getElementById('modal-corpo').innerHTML = `
         <div class="space-y-3">
           <div><label class="text-[11px] font-semibold">Veículo</label><select id="m-veic" class="input-padrao">${opts}</select></div>
-          <div><label class="text-[11px] font-semibold">Descrição do Serviço</label><textarea id="m-desc" rows="2" class="input-padrao" placeholder="Descreva os serviços, trocas de peças..."></textarea></div>
+          <div><label class="text-[11px] font-semibold">Descrição do Serviço</label><textarea id="m-desc" rows="2" class="input-padrao" placeholder="Descreva os serviços..."></textarea></div>
           <div class="grid grid-cols-2 gap-2">
             <div><label class="text-[11px] font-semibold">Data</label><input id="m-data" type="date" value="${new Date().toISOString().slice(0,10)}" class="input-padrao"></div>
             <div><label class="text-[11px] font-semibold">KM / Horímetro</label><input id="m-km" type="number" step="0.1" class="input-padrao" placeholder="0"></div>
@@ -526,7 +497,6 @@
           <div class="p-3 bg-stone-50 border rounded-2xl">
             <label class="text-[11px] font-bold block mb-1">Fotos das Peças e Notas Fiscais (Múltiplos)</label>
             <input id="m-files" type="file" multiple accept="image/*,application/pdf" class="text-xs">
-            <p class="text-[10px] text-stone-400 mt-1">Pode marcar várias fotos e arquivos PDF de uma só vez.</p>
           </div>
           <button type="button" onclick="salvarManutencao()" id="btn-save-m" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Salvar Manutenção</button>
         </div>
@@ -573,12 +543,11 @@
       carregarTudoDoBanco();
     }
 
-    // ================= MODAL EDITAR MANUTENÇÃO (✏️ NOVO) =================
     function editarManutencao(id) {
       const m = manutencoesCache.find(item => item.id === id);
       if (!m) return;
 
-      document.getElementById('modal-titulo').innerText = "Editar Manutenção & Adicionar Fotos";
+      document.getElementById('modal-titulo').innerText = "Editar Manutenção";
       let opts = veiculosCache.map(v => `<option value="${v.id}" ${m.veiculo_id === v.id ? 'selected' : ''}>${v.nome} (${v.placa || 'S/P'})</option>`).join('');
       const anexosAtuais = extrairAnexosManutencao(m);
 
@@ -594,27 +563,20 @@
             <div><label class="text-[11px] font-semibold">Valor (R$)</label><input id="edit-m-val" type="number" step="0.01" value="${m.valor || 0}" class="input-padrao"></div>
             <div><label class="text-[11px] font-semibold">Oficina</label><input id="edit-m-ofic" value="${m.oficina_fornecedor || ''}" class="input-padrao"></div>
           </div>
-
-          <!-- ANEXOS JÁ EXISTENTES -->
           ${anexosAtuais.length > 0 ? `
             <div class="p-3 bg-stone-50 border rounded-2xl">
-              <label class="text-[11px] font-bold block mb-1.5 text-stone-600">Anexos já salvos (${anexosAtuais.length}):</label>
+              <label class="text-[11px] font-bold block mb-1 text-stone-600">Anexos já salvos (${anexosAtuais.length}):</label>
               <div class="flex flex-wrap gap-2">
                 ${anexosAtuais.map(a => a.tipo === 'pdf' ? `
-                  <a href="${a.url}" target="_blank" class="px-2.5 py-1 bg-red-50 text-red-700 text-[10px] rounded-lg border font-semibold">📄 ${a.nome || 'PDF'}</a>
-                ` : `
-                  <img src="${a.url}" class="w-10 h-10 object-cover rounded-lg border" />
-                `).join('')}
+                  <a href="${a.url}" target="_blank" class="px-2 py-1 bg-red-50 text-red-700 text-[10px] rounded-lg border font-semibold">📄 ${a.nome}</a>
+                ` : `<img src="${a.url}" class="w-10 h-10 object-cover rounded-lg border" />`).join('')}
               </div>
             </div>
           ` : ''}
-
-          <!-- ADICIONAR MAIS FOTOS OU PDFS -->
           <div class="p-3 bg-stone-50 border rounded-2xl">
             <label class="text-[11px] font-bold block mb-1">Adicionar mais fotos ou PDFs</label>
             <input id="edit-m-files" type="file" multiple accept="image/*,application/pdf" class="text-xs">
           </div>
-
           <button type="button" onclick="salvarEdicaoManutencao('${m.id}')" id="btn-edit-m" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Salvar Alterações</button>
         </div>
       `;
@@ -634,7 +596,6 @@
       let anexos = extrairAnexosManutencao(m);
 
       if (files && files.length > 0) {
-        btn.innerText = `Enviando ${files.length} novo(s) arquivo(s)...`;
         for (let i = 0; i < files.length; i++) {
           const f = files[i];
           const ext = f.name.split('.').pop().toLowerCase();
@@ -663,52 +624,7 @@
       carregarTudoDoBanco();
     }
 
-    // ================= DEMAIS FUNÇÕES =================
-    function renderizarGastos() {
-      const cats = ambienteAtual === 'pessoa_fisica' ? ['Combustível', 'Supermercado', 'Restaurante', 'Loja', 'Outros'] : ['Combustível', 'Manutenção', 'Peças', 'Contas', 'Outros'];
-      document.getElementById('grade-topicos-categorias').innerHTML = cats.map(c => {
-        const total = gastosCache.filter(g => g.categoria === c).reduce((acc, g) => acc + Number(g.valor), 0);
-        return `<div class="p-3 bg-white border border-stone-200 rounded-2xl"><div class="text-[9px] uppercase font-bold text-stone-400">${c}</div><div class="text-xs font-bold mt-1">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(total)}</div></div>`;
-      }).join('');
-
-      document.getElementById('tabela-gastos').innerHTML = gastosCache.map(g => `
-        <tr class="hover:bg-stone-50"><td class="p-3 font-semibold">${g.descricao}</td><td class="p-3"><span class="px-2 py-0.5 bg-stone-100 rounded text-stone-700">${g.categoria}</span></td><td class="p-3 text-stone-400">${g.data}</td><td class="p-3 font-bold">${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(g.valor)}</td><td class="p-3 text-right"><button onclick="excluirRegistro('gastos', '${g.id}')" class="text-stone-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>
-      `).join('') || '<tr><td colspan="5" class="p-6 text-center text-stone-400">Nenhum gasto registrado.</td></tr>';
-      lucide.createIcons();
-    }
-
-    function abrirModalGasto() {
-      document.getElementById('modal-titulo').innerText = "Novo Gasto";
-      const cats = ambienteAtual === 'pessoa_fisica' ? ['Supermercado', 'Combustível', 'Restaurante', 'Loja', 'Outros'] : ['Combustível', 'Manutenção', 'Peças', 'Contas', 'Outros'];
-      const opts = cats.map(c => `<option value="${c}">${c}</option>`).join('');
-      document.getElementById('modal-corpo').innerHTML = `
-        <div class="space-y-3">
-          <div><label class="text-[11px] font-semibold">Descrição</label><input id="g-desc" class="input-padrao" placeholder="Ex: Compra ou serviço"></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-semibold">Valor (R$)</label><input id="g-val" type="number" step="0.01" class="input-padrao" placeholder="0,00"></div>
-            <div><label class="text-[11px] font-semibold">Data</label><input id="g-data" type="date" value="${new Date().toISOString().slice(0,10)}" class="input-padrao"></div>
-          </div>
-          <div><label class="text-[11px] font-semibold">Tópico</label><select id="g-cat" class="input-padrao">${opts}</select></div>
-          <button type="button" onclick="salvarGasto()" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Gravar Gasto</button>
-        </div>
-      `;
-      abrirModal();
-    }
-
-    async function salvarGasto() {
-      await sbClient.from('gastos').insert({
-        user_id: usuarioAtual.id,
-        ambiente: ambienteAtual,
-        descricao: document.getElementById('g-desc').value,
-        valor: parseFloat(document.getElementById('g-val').value || 0),
-        data: document.getElementById('g-data').value,
-        categoria: document.getElementById('g-cat').value,
-        forma_pagamento: 'Pix'
-      });
-      fecharModal();
-      carregarTudoDoBanco();
-    }
-
+    // ================= VEÍCULOS =================
     function renderizarVeiculos() {
       document.getElementById('lista-veiculos').innerHTML = veiculosCache.map(v => `
         <div class="p-4 bg-white border border-stone-200 rounded-2xl space-y-2">
@@ -748,6 +664,7 @@
       carregarTudoDoBanco();
     }
 
+    // ================= DOCUMENTOS =================
     function renderizarDocumentos() {
       const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
       document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
@@ -771,7 +688,7 @@
           <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="CRLV 2026..."></div>
           <div><label class="text-[11px] font-semibold">Veículo</label><select id="d-veic" class="input-padrao">${opts}</select></div>
           <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs"></div>
-          <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
+          <button type="button" onclick="salvarDocumento()" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
         </div>
       `;
       abrirModal();
@@ -803,7 +720,7 @@
     }
 
     function trocarAba(aba) {
-      ['assistente', 'dashboard', 'manutencoes', 'gastos', 'veiculos', 'documentos'].forEach(a => {
+      ['assistente', 'dashboard', 'manutencoes', 'veiculos', 'documentos'].forEach(a => {
         const el = document.getElementById('aba-' + a);
         if (el) el.classList.add('hidden');
         const btn = document.getElementById('btn-' + a);
@@ -812,7 +729,7 @@
       document.getElementById('aba-' + aba)?.classList.remove('hidden');
       const btn = document.getElementById('btn-' + aba);
       if (btn) btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white";
-      const nomes = { assistente: 'Assistente', dashboard: 'Visão geral', manutencoes: 'Manutenções & Fotos', gastos: 'Despesas e registros', veiculos: 'Frota e equipamentos', documentos: 'Documentos' };
+      const nomes = { assistente: 'Assistente', dashboard: 'Visão geral', manutencoes: 'Manutenções & Fotos', veiculos: 'Frota e equipamentos', documentos: 'Documentos' };
       document.getElementById('breadcrumb-aba').innerText = nomes[aba] || 'Assistente';
       lucide.createIcons();
     }
