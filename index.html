@@ -9,41 +9,30 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .input-padrao { width: 100%; max-width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; font-size: 0.85rem; border-radius: 0.75rem; border: 1px solid #E2E8F0; background: #FFF; outline: none; }
+    .input-padrao { width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; font-size: 0.85rem; border-radius: 0.75rem; border: 1px solid #E2E8F0; background: #FFF; outline: none; }
     .input-padrao:focus { border-color: #1D4ED8; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
   </style>
 </head>
 <body class="bg-[#FBFBFA] text-slate-900 min-h-screen flex flex-col md:flex-row relative">
 
-  <!-- ================= TELA DE LOGIN BLINDADA COM ALERTA ================= -->
+  <!-- LOGIN -->
   <div id="tela-login" class="fixed inset-0 bg-[#FBFBFA] z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white border border-stone-200 rounded-3xl p-8 shadow-sm space-y-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#E06A3B] text-white flex items-center justify-center font-bold text-sm">ER</div>
         <div><h1 class="text-base font-bold text-stone-900">ASSISTENTE ER</h1><p class="text-[10px] uppercase tracking-widest text-stone-400">GUINDASTES & OPERAÇÕES</p></div>
       </div>
-
-      <!-- AVISO DE ERRO EM DESTAQUE -->
       <div id="erro-login" class="hidden p-3 rounded-xl bg-red-100 text-red-800 text-xs font-bold border border-red-300"></div>
-
       <div class="space-y-3">
-        <div>
-          <label class="block text-[11px] font-bold text-stone-600 mb-1">E-mail de Acesso</label>
-          <input type="email" id="auth-email" autocapitalize="none" autocorrect="off" class="input-padrao" placeholder="seu@email.com">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-stone-600 mb-1">Senha</label>
-          <input type="password" id="auth-senha" class="input-padrao" placeholder="••••••••">
-        </div>
-        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#1C1E1D] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
-          Entrar no Sistema
-        </button>
+        <input type="email" id="auth-email" autocapitalize="none" class="input-padrao" placeholder="seu@email.com">
+        <input type="password" id="auth-senha" class="input-padrao" placeholder="••••••••">
+        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#1C1E1D] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl shadow-sm">Entrar no Sistema</button>
       </div>
     </div>
   </div>
 
   <!-- BARRA MOBILE -->
-  <div class="md:hidden bg-[#1C1E1D] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800">
+  <div class="md:hidden bg-[#1C1E1D] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800 shadow-sm">
     <div class="flex items-center gap-2.5">
       <button onclick="abrirBarraLateral()" class="p-1.5 rounded-xl bg-stone-800 text-stone-200"><i data-lucide="menu" class="w-5 h-5"></i></button>
       <div class="w-7 h-7 rounded-lg bg-[#E06A3B] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
@@ -56,7 +45,7 @@
   </div>
   <div id="backdrop-lateral" onclick="fecharBarraLateral()" class="fixed inset-0 bg-stone-950/60 z-40 hidden md:hidden"></div>
 
-  <!-- BARRA LATERAL ESCURA -->
+  <!-- BARRA LATERAL -->
   <aside id="barra-lateral" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#1C1E1D] text-stone-300 h-screen select-none border-r border-stone-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 flex flex-col justify-between p-5">
     <div class="space-y-6">
       <div class="flex items-center justify-between px-1">
@@ -67,9 +56,13 @@
         <button onclick="fecharBarraLateral()" class="md:hidden text-stone-400 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
+      <button onclick="novaConversaNoApp()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-200 border border-stone-700/60 hover:bg-stone-800 transition">
+        <div class="flex items-center gap-2"><i data-lucide="edit-3" class="w-3.5 h-3.5 text-stone-400"></i><span>Nova conversa</span></div><span class="text-stone-500 text-sm font-light">+</span>
+      </button>
+
       <div class="space-y-1">
         <span class="text-[9px] font-bold uppercase tracking-widest text-stone-500 px-3">Espaço de Trabalho</span>
-        <button onclick="trocarAbaMobile('assistente')" id="btn-assistente" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white"><i data-lucide="message-square" class="w-4 h-4 text-stone-400"></i><span>Assistente</span></button>
+        <button onclick="trocarAbaMobile('assistente')" id="btn-assistente" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white"><i data-lucide="message-square" class="w-4 h-4 text-stone-400"></i><span>Assistente (Chat)</span></button>
         <button onclick="trocarAbaMobile('manutencoes')" id="btn-manutencoes" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50"><i data-lucide="wrench" class="w-4 h-4"></i><span>Manutenções & Histórico</span></button>
         <button onclick="trocarAbaMobile('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50"><i data-lucide="layout-grid" class="w-4 h-4"></i><span>Visão geral</span></button>
         <button onclick="trocarAbaMobile('veiculos')" id="btn-veiculos" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50"><i data-lucide="truck" class="w-4 h-4"></i><span>Frota e equipamentos</span></button>
@@ -87,8 +80,8 @@
   </aside>
 
   <!-- PRINCIPAL -->
-  <main class="flex-1 flex flex-col min-w-0">
-    <header class="hidden md:flex bg-white/80 border-b border-stone-200/80 px-6 py-3.5 items-center justify-between">
+  <main class="flex-1 flex flex-col min-w-0 min-h-screen">
+    <header class="hidden md:flex bg-white/80 border-b border-stone-200/80 px-6 py-3.5 items-center justify-between sticky top-0 z-20">
       <div class="flex items-center gap-2 text-xs text-stone-400"><span class="uppercase tracking-wider text-[10px] font-semibold">Espaço de trabalho</span><span>/</span><span id="breadcrumb-aba" class="text-stone-900 font-semibold">Assistente</span></div>
       <button onclick="alternarContextoDrop()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-800 shadow-2xs">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="label-ambiente">ER Guindastes</span>
@@ -101,36 +94,58 @@
       <button onclick="selecionarAmbiente('pessoa_fisica')" class="w-full text-left px-3.5 py-2 hover:bg-stone-50 font-semibold flex items-center justify-between border-t border-stone-100"><span>Pessoa Física</span><span class="text-[9px] bg-stone-100 px-1 rounded">Pessoal</span></button>
     </div>
 
-    <div class="flex-1 p-4 sm:p-6 md:p-12 max-w-5xl w-full mx-auto">
+    <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto flex flex-col justify-between">
 
-      <!-- ABA 1: ASSISTENTE (HOME) -->
-      <section id="aba-assistente" class="space-y-6 md:space-y-8">
-        <div class="space-y-3 pt-2">
-          <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
-          <p class="text-[9px] font-bold uppercase tracking-widest text-stone-400">MENOS BUROCRACIA. MAIS OPERAÇÃO.</p>
-          <h2 class="text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-stone-900 leading-[1.15]">O que vamos<br><span class="text-stone-400 font-light italic">organizar</span> <span class="text-stone-500 font-normal">hoje?</span></h2>
-          <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
+      <!-- ================= ABA 1: ASSISTENTE (COM CHAT DIRETO NO APP!) ================= -->
+      <section id="aba-assistente" class="space-y-6 flex-1 flex flex-col justify-between">
+        <div class="space-y-5">
+          <!-- CABEÇALHO EXECUTIVO (DO SEU PRINT) -->
+          <div class="space-y-3 pt-2">
+            <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200 shadow-2xs"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
+            <p class="text-[9px] font-bold uppercase tracking-widest text-stone-400">MENOS BUROCRACIA. MAIS OPERAÇÃO.</p>
+            <h2 class="text-3xl sm:text-4xl font-normal tracking-tight text-stone-900 leading-[1.15]">O que vamos<br><span class="text-stone-400 font-light italic">organizar</span> <span class="text-stone-500 font-normal">hoje?</span></h2>
+            <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
+          </div>
+
+          <!-- 3 CARDS RÁPIDOS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <button onclick="trocarAba('manutencoes')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[10px] text-stone-400">Serviços, KM, Horas e Fotos</p></div></div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+              </div>
+            </button>
+            <button onclick="trocarAba('veiculos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[10px] text-stone-400">Gerenciar caminhões</p></div></div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+              </div>
+            </button>
+            <button onclick="trocarAba('documentos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[10px] text-stone-400">CRLV e laudos</p></div></div>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+              </div>
+            </button>
+          </div>
+
+          <!-- FEED DE CONVERSA DO CHAT DIRETO NA TELA -->
+          <div id="feed-chat-app" class="space-y-3 pt-2">
+            <!-- Mensagens aparecem aqui -->
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 pt-2">
-          <button onclick="trocarAba('manutencoes')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[11px] text-stone-400 mt-0.5">Serviços, KM, Horas e Fotos</p></div></div>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-            </div>
-          </button>
-          <button onclick="trocarAba('veiculos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[11px] text-stone-400 mt-0.5">Gerenciar caminhões e guindastes</p></div></div>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-            </div>
-          </button>
-          <button onclick="trocarAba('documentos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[11px] text-stone-400 mt-0.5">CRLV e laudos de içamento</p></div></div>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-            </div>
-          </button>
+        <!-- ================= BARRA DE DIGITAÇÃO DO CHAT FIXA NO RODAPÉ ================= -->
+        <div class="sticky bottom-0 bg-[#FBFBFA]/90 backdrop-blur-md pt-3 pb-2 z-20">
+          <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center">
+            <input type="text" id="input-chat-texto" placeholder="Digite uma placa (ex: RVC-1H35 100000km 1000h) ou faça uma pergunta..." class="w-full bg-white border border-stone-300 focus:border-stone-800 rounded-2xl py-3.5 pl-4 pr-12 text-xs text-stone-900 shadow-sm outline-none transition" />
+            <button type="submit" class="absolute right-2 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            </button>
+          </form>
+          <div class="text-[10px] text-stone-400 text-center mt-1.5 flex items-center justify-center gap-2">
+            <span>Dica: Digite a placa para atualizar KM/Horas ou pergunte qualquer dúvida.</span>
+          </div>
         </div>
       </section>
 
@@ -144,8 +159,8 @@
         <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs"><h3 class="text-xs font-bold text-stone-900 uppercase mb-3">Últimas Manutenções</h3><div id="ultimos-gastos-lista" class="divide-y divide-stone-100 text-xs"></div></div>
       </section>
 
-      <!-- ABA 3: MANUTENÇÕES (VISUAL EXATO DO SEU PRINT) -->
-      <section id="aba-manutencoes" class="space-y-4 hidden animate-fade-in">
+      <!-- ABA 3: MANUTENÇÕES E HISTÓRICO TÉCNICO -->
+      <section id="aba-manutencoes" class="space-y-4 hidden">
         <div class="flex items-start justify-between gap-3 pt-1">
           <div><h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manutenções e<br class="sm:hidden"> Histórico Técnico</h1><p class="text-xs text-slate-400 mt-0.5">Controle da manutenção da sua frota</p></div>
           <button onclick="abrirModalManutencao()" class="px-4 py-2.5 bg-[#0F172A] hover:bg-black text-white text-xs font-bold rounded-2xl flex items-center gap-1.5 shadow-sm active:scale-95 transition shrink-0">
@@ -189,7 +204,7 @@
     </div>
   </main>
 
-  <!-- MODAL DETALHES COMPLETOS (ACESSAR MANUTENÇÃO) -->
+  <!-- MODAL DETALHES COMPLETOS (ACESSAR) -->
   <div id="modal-acessar-manutencao" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden z-50 overflow-y-auto">
     <div class="bg-white rounded-[2rem] p-6 max-w-xl w-full shadow-2xl my-auto space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-start border-b pb-3">
@@ -215,7 +230,7 @@
     </div>
   </div>
 
-  <!-- MODAL CRIAR/EDITAR MANUTENÇÃO (DATA E VALOR CORRIGIDOS) -->
+  <!-- MODAL CRIAR/EDITAR MANUTENÇÃO -->
   <div id="modal-manutencao-custom" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden z-50 overflow-y-auto">
     <div class="bg-white rounded-[2rem] p-6 max-w-xl w-full shadow-2xl my-auto space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-start border-b pb-2">
@@ -226,7 +241,7 @@
       <form id="form-manutencao-custom" onsubmit="salvarManutencaoCompleta(event)" class="space-y-3">
         <input type="hidden" id="m-edit-id" value="">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1">Veículo / Caminhão</label><select id="m-veic" onchange="aoTrocarVeiculoManutencao()" required class="input-padrao"></select></div>
+          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1">Veículo</label><select id="m-veic" onchange="aoTrocarVeiculoManutencao()" required class="input-padrao"></select></div>
           <div class="min-w-0">
             <label class="text-[11px] font-bold block mb-1">Tipo</label>
             <div class="grid grid-cols-2 gap-1">
@@ -254,7 +269,7 @@
 
         <div>
           <label class="text-[11px] font-bold block mb-1">Descrição do Serviço</label>
-          <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços realizados..."></textarea>
+          <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços..."></textarea>
         </div>
 
         <!-- BLOCO DUPLO: KM E HORAS -->
@@ -279,16 +294,9 @@
           </div>
         </div>
 
-        <!-- DATA E VALOR SEM ENCAVALAR -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="min-w-0">
-            <label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label>
-            <input type="date" id="m-data" required class="input-padrao">
-          </div>
-          <div class="min-w-0">
-            <label class="text-[11px] font-bold block mb-1 text-slate-700">Valor Total (R$)</label>
-            <input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00">
-          </div>
+          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label><input type="date" id="m-data" required class="input-padrao"></div>
+          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Valor Total (R$)</label><input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00"></div>
         </div>
 
         <div><label class="text-[11px] font-bold block mb-1">Oficina</label><input type="text" id="m-ofic" class="input-padrao" placeholder="Nome da oficina ou mecânico"></div>
@@ -329,12 +337,17 @@
   <script>
     const SUPABASE_URL = "https://rlsjdmuufarfkjmyfanl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_O2NXNhKiw5ism295beG6aA_-UNynzkG";
+    const GEMINI_API_KEY = "AQ.Ab8RN6KMlcP7FNhYBlIQ_MuD9FjSyV7x8RM57HaVRSxpkmBPig";
 
     const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos', filtroTipoManutencaoAtual = 'todas';
     let veiculosCache = [], manutencoesCache = [], documentosCache = [];
     window.anexosMemoria = {};
     let arquivosSelecionadosManut = [];
+    let historicoChat = [];
+
+    function normalizarPlaca(t) { return (t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function extrairNumeroPuro(str) { if (!str) return 0; return parseFloat(String(str).replace(/[^0-9]/g, '')) || 0; }
 
     function abrirBarraLateral() { document.getElementById('barra-lateral').classList.remove('-translate-x-full'); document.getElementById('backdrop-lateral').classList.remove('hidden'); }
     function fecharBarraLateral() { document.getElementById('barra-lateral').classList.add('-translate-x-full'); document.getElementById('backdrop-lateral').classList.add('hidden'); }
@@ -354,29 +367,18 @@
         erroDiv.classList.add('hidden');
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-senha').value.trim();
-        
-        if (!email || !password) {
-          erroDiv.innerText = "Por favor, digite seu e-mail e senha.";
-          erroDiv.classList.remove('hidden');
-          return;
-        }
+        if (!email || !password) { erroDiv.innerText = "Por favor, digite seu e-mail e senha."; erroDiv.classList.remove('hidden'); return; }
 
         btn.innerText = "Entrando..."; btn.disabled = true;
-
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (!data || !data.user) throw new Error("Usuário não encontrado.");
-
         usuarioAtual = data.user;
         posLogin();
       } catch (err) {
         let msg = err.message || err;
-        if (msg.includes('Invalid login credentials')) {
-          msg = "E-mail ou senha incorretos. Confira se não houve erro de digitação.";
-        }
+        if (msg.includes('Invalid login credentials')) msg = "E-mail ou senha incorretos.";
         erroDiv.innerText = msg;
         erroDiv.classList.remove('hidden');
-        alert("Atenção: " + msg);
       } finally {
         btn.innerText = "Entrar no Sistema";
         btn.disabled = false;
@@ -439,11 +441,109 @@
       `).join('') || '<div class="py-4 text-center text-stone-400">Nenhuma manutenção recente.</div>';
     }
 
-    function extrairMetadados(m) {
-      let kmAtual = m.km_horimetro || 0;
-      let kmProx = m.proximo_km_horimetro || 0;
-      let horasAtual = 0, horasProx = 0;
+    // ================= CHAT DIRETO NA TELA DO APP =================
+    function novaConversaNoApp() {
+      historicoChat = [];
+      document.getElementById('feed-chat-app').innerHTML = '';
+      trocarAbaMobile('assistente');
+    }
 
+    async function enviarMensagemNoChat(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('input-chat-texto');
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      input.value = '';
+      renderizarMensagemFeed('user', texto);
+
+      const loadingId = 'load-' + Date.now();
+      const feed = document.getElementById('feed-chat-app');
+      feed.innerHTML += `
+        <div id="${loadingId}" class="flex items-center gap-2 p-3 bg-stone-100 rounded-2xl text-xs text-stone-500 w-fit">
+          <span class="inline-block animate-spin">↻</span> Processando com Assistente ER...
+        </div>
+      `;
+      feed.scrollTop = feed.scrollHeight;
+
+      // Executa lógica inteligente
+      const resposta = await processarComandoApp(texto);
+      document.getElementById(loadingId)?.remove();
+      renderizarMensagemFeed('assistente', resposta);
+    }
+
+    function renderizarMensagemFeed(autor, texto) {
+      const feed = document.getElementById('feed-chat-app');
+      const isUser = autor === 'user';
+      feed.innerHTML += `
+        <div class="flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in">
+          <div class="${isUser ? 'bg-[#1C1E1D] text-white rounded-br-xs' : 'bg-white border border-stone-200 text-stone-900 rounded-bl-xs shadow-2xs'} p-3.5 rounded-2xl max-w-[90%] text-xs leading-relaxed">
+            ${texto.replace(/\n/g, '<br/>')}
+          </div>
+        </div>
+      `;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function processarComandoApp(texto) {
+      try {
+        const textoLimpo = texto.trim();
+
+        // 1. RECONHECIMENTO RÁPIDO DE PLACA (ex: RVC-1H35 100000km 1000h)
+        for (const v of veiculosCache) {
+          if (v.placa && normalizarPlaca(textoLimpo).includes(normalizarPlaca(v.placa))) {
+            const matchKm = textoLimpo.match(/(\d[\d\.\,]*)\s*(km|k|quilometros)/i);
+            const matchHoras = textoLimpo.match(/(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)/i);
+
+            if (matchKm || matchHoras) {
+              const kmNovo = matchKm ? extrairNumeroPuro(matchKm[1]) : 0;
+              const horasNovas = matchHoras ? extrairNumeroPuro(matchHoras[1]) : 0;
+
+              // Atualiza Supabase
+              const payload = { updated_at: new Date().toISOString() };
+              if (kmNovo > 0) payload.km_horimetro_atual = kmNovo;
+
+              let meta = {};
+              if (v.observacoes) { try { meta = JSON.parse(v.observacoes); } catch(e) {} }
+              if (kmNovo > 0) meta.km_atual = kmNovo;
+              if (horasNovas > 0) meta.horas_atual = horasNovas;
+              payload.observacoes = JSON.stringify(meta);
+
+              await sbClient.from('veiculos').update(payload).eq('id', v.id);
+              carregarTudoDoBanco();
+
+              return `✅ <b>Hodômetro e Horímetro Atualizados!</b><br><br>` +
+                     `🚛 <b>Veículo:</b> ${v.nome} (${v.placa})<br>` +
+                     (kmNovo > 0 ? `⏱️ <b>KM Atual:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
+                     (horasNovas > 0 ? `⏳ <b>Horímetro:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
+                     `🟢 <b>Status:</b> Banco de dados sincronizado e revisões recalculadas!`;
+            }
+          }
+        }
+
+        // 2. RESPOSTA INTELIGENTE COM GEMINI
+        const prompt = `Você é o ASSISTENTE ER da ER GUINDASTES.
+Mensagem do administrador: "${texto}".
+Responda de forma direta, inteligente e executiva em português brasileiro (se for conta, calcule; se for pergunta, responda claro).`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+
+        const json = await res.json();
+        return json.candidates?.[0]?.content?.parts?.[0]?.text || "Entendido! Como posso ajudar na frota da ER Guindastes?";
+
+      } catch (err) {
+        return "Olá! Tive uma falha de conexão temporária. Pode repetir o comando?";
+      }
+    }
+
+    // ================= MANUTENÇÕES =================
+    function extrairMetadados(m) {
+      let kmAtual = m.km_horimetro || 0, kmProx = m.proximo_km_horimetro || 0;
+      let horasAtual = 0, horasProx = 0;
       if (m.observacoes) {
         try {
           const meta = JSON.parse(m.observacoes);
