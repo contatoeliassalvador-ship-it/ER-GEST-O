@@ -80,7 +80,7 @@
   </aside>
 
   <!-- PRINCIPAL -->
-  <main class="flex-1 flex flex-col min-w-0 min-h-screen">
+  <main class="flex-1 flex flex-col min-w-0">
     <header class="hidden md:flex bg-white/80 border-b border-stone-200/80 px-6 py-3.5 items-center justify-between sticky top-0 z-20">
       <div class="flex items-center gap-2 text-xs text-stone-400"><span class="uppercase tracking-wider text-[10px] font-semibold">Espaço de trabalho</span><span>/</span><span id="breadcrumb-aba" class="text-stone-900 font-semibold">Assistente</span></div>
       <button onclick="alternarContextoDrop()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-800 shadow-2xs">
@@ -94,59 +94,68 @@
       <button onclick="selecionarAmbiente('pessoa_fisica')" class="w-full text-left px-3.5 py-2 hover:bg-stone-50 font-semibold flex items-center justify-between border-t border-stone-100"><span>Pessoa Física</span><span class="text-[9px] bg-stone-100 px-1 rounded">Pessoal</span></button>
     </div>
 
-    <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto flex flex-col justify-between">
+    <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto space-y-6">
 
-      <!-- ================= ABA 1: ASSISTENTE (COM CHAT DIRETO NO APP!) ================= -->
-      <section id="aba-assistente" class="space-y-6 flex-1 flex flex-col justify-between">
-        <div class="space-y-5">
-          <!-- CABEÇALHO EXECUTIVO (DO SEU PRINT) -->
-          <div class="space-y-3 pt-2">
-            <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200 shadow-2xs"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
-            <p class="text-[9px] font-bold uppercase tracking-widest text-stone-400">MENOS BUROCRACIA. MAIS OPERAÇÃO.</p>
-            <h2 class="text-3xl sm:text-4xl font-normal tracking-tight text-stone-900 leading-[1.15]">O que vamos<br><span class="text-stone-400 font-light italic">organizar</span> <span class="text-stone-500 font-normal">hoje?</span></h2>
-            <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
-          </div>
-
-          <!-- 3 CARDS RÁPIDOS -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button onclick="trocarAba('manutencoes')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-              <div class="flex items-start justify-between">
-                <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[10px] text-stone-400">Serviços, KM, Horas e Fotos</p></div></div>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-              </div>
-            </button>
-            <button onclick="trocarAba('veiculos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-              <div class="flex items-start justify-between">
-                <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[10px] text-stone-400">Gerenciar caminhões</p></div></div>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-              </div>
-            </button>
-            <button onclick="trocarAba('documentos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
-              <div class="flex items-start justify-between">
-                <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[10px] text-stone-400">CRLV e laudos</p></div></div>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
-              </div>
-            </button>
-          </div>
-
-          <!-- FEED DE CONVERSA DO CHAT DIRETO NA TELA -->
-          <div id="feed-chat-app" class="space-y-3 pt-2">
-            <!-- Mensagens aparecem aqui -->
-          </div>
+      <!-- ================= ABA 1: ASSISTENTE (COM O CHAT VISÍVEL LOGO ABAIXO DOS CARDS) ================= -->
+      <section id="aba-assistente" class="space-y-6">
+        
+        <!-- CABEÇALHO DO SEU PRINT -->
+        <div class="space-y-3 pt-1">
+          <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200 shadow-2xs"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
+          <p class="text-[9px] font-bold uppercase tracking-widest text-stone-400">MENOS BUROCRACIA. MAIS OPERAÇÃO.</p>
+          <h2 class="text-3xl sm:text-4xl font-normal tracking-tight text-stone-900 leading-[1.15]">O que vamos<br><span class="text-stone-400 font-light italic">organizar</span> <span class="text-stone-500 font-normal">hoje?</span></h2>
+          <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
         </div>
 
-        <!-- ================= BARRA DE DIGITAÇÃO DO CHAT FIXA NO RODAPÉ ================= -->
-        <div class="sticky bottom-0 bg-[#FBFBFA]/90 backdrop-blur-md pt-3 pb-2 z-20">
-          <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center">
-            <input type="text" id="input-chat-texto" placeholder="Digite uma placa (ex: RVC-1H35 100000km 1000h) ou faça uma pergunta..." class="w-full bg-white border border-stone-300 focus:border-stone-800 rounded-2xl py-3.5 pl-4 pr-12 text-xs text-stone-900 shadow-sm outline-none transition" />
-            <button type="submit" class="absolute right-2 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
+        <!-- 3 CARDS RÁPIDOS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button onclick="trocarAba('manutencoes')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[10px] text-stone-400">Serviços, KM, Horas e Fotos</p></div></div>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+            </div>
+          </button>
+          <button onclick="trocarAba('veiculos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[10px] text-stone-400">Gerenciar caminhões</p></div></div>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+            </div>
+          </button>
+          <button onclick="trocarAba('documentos')" class="p-4 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[10px] text-stone-400">CRLV e laudos</p></div></div>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
+            </div>
+          </button>
+        </div>
+
+        <!-- ================= AQUI FICA O CHAT (DIRETO NO ESPAÇO EM BRANCO) ================= -->
+        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-[#E06A3B] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
+              <span class="text-xs font-bold text-stone-900">Chat do Assistente ER</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            </div>
+            <span class="text-[10px] text-stone-400 font-mono">IA Online</span>
+          </div>
+
+          <!-- MENSAGENS -->
+          <div id="feed-chat-app" class="space-y-3 min-h-[60px] max-h-[300px] overflow-y-auto">
+            <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
+              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa do caminhão para atualizar KM e horas (ex: <code class="bg-white px-1 py-0.5 rounded border font-mono">RVC-1H35 100000km 1000h</code>) ou me faça qualquer pergunta!
+            </div>
+          </div>
+
+          <!-- BARRA DE DIGITAÇÃO -->
+          <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center pt-1">
+            <input type="text" id="input-chat-texto" placeholder="Digite uma placa (ex: RVC-1H35 100000km 1000h) ou pergunte algo..." class="w-full bg-stone-50 border border-stone-300 focus:border-stone-800 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
+            <button type="submit" class="absolute right-1.5 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
               <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
           </form>
-          <div class="text-[10px] text-stone-400 text-center mt-1.5 flex items-center justify-center gap-2">
-            <span>Dica: Digite a placa para atualizar KM/Horas ou pergunte qualquer dúvida.</span>
-          </div>
         </div>
+
       </section>
 
       <!-- ABA 2: VISÃO GERAL -->
@@ -269,7 +278,7 @@
 
         <div>
           <label class="text-[11px] font-bold block mb-1">Descrição do Serviço</label>
-          <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços..."></textarea>
+          <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços realizados..."></textarea>
         </div>
 
         <!-- BLOCO DUPLO: KM E HORAS -->
@@ -344,7 +353,6 @@
     let veiculosCache = [], manutencoesCache = [], documentosCache = [];
     window.anexosMemoria = {};
     let arquivosSelecionadosManut = [];
-    let historicoChat = [];
 
     function normalizarPlaca(t) { return (t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
     function extrairNumeroPuro(str) { if (!str) return 0; return parseFloat(String(str).replace(/[^0-9]/g, '')) || 0; }
@@ -441,10 +449,13 @@
       `).join('') || '<div class="py-4 text-center text-stone-400">Nenhuma manutenção recente.</div>';
     }
 
-    // ================= CHAT DIRETO NA TELA DO APP =================
+    // ================= CHAT DIRETO NA TELA DO APLICATIVO =================
     function novaConversaNoApp() {
-      historicoChat = [];
-      document.getElementById('feed-chat-app').innerHTML = '';
+      document.getElementById('feed-chat-app').innerHTML = `
+        <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
+          👋 Nova conversa iniciada! Como posso te ajudar na <b>ER Guindastes</b>?
+        </div>
+      `;
       trocarAbaMobile('assistente');
     }
 
@@ -461,12 +472,11 @@
       const feed = document.getElementById('feed-chat-app');
       feed.innerHTML += `
         <div id="${loadingId}" class="flex items-center gap-2 p-3 bg-stone-100 rounded-2xl text-xs text-stone-500 w-fit">
-          <span class="inline-block animate-spin">↻</span> Processando com Assistente ER...
+          <span class="inline-block animate-spin">↻</span> Processando...
         </div>
       `;
       feed.scrollTop = feed.scrollHeight;
 
-      // Executa lógica inteligente
       const resposta = await processarComandoApp(texto);
       document.getElementById(loadingId)?.remove();
       renderizarMensagemFeed('assistente', resposta);
@@ -476,7 +486,7 @@
       const feed = document.getElementById('feed-chat-app');
       const isUser = autor === 'user';
       feed.innerHTML += `
-        <div class="flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in">
+        <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
           <div class="${isUser ? 'bg-[#1C1E1D] text-white rounded-br-xs' : 'bg-white border border-stone-200 text-stone-900 rounded-bl-xs shadow-2xs'} p-3.5 rounded-2xl max-w-[90%] text-xs leading-relaxed">
             ${texto.replace(/\n/g, '<br/>')}
           </div>
@@ -489,7 +499,7 @@
       try {
         const textoLimpo = texto.trim();
 
-        // 1. RECONHECIMENTO RÁPIDO DE PLACA (ex: RVC-1H35 100000km 1000h)
+        // 1. RECONHECIMENTO DE PLACA E ATUALIZAÇÃO DIRETA NO APP
         for (const v of veiculosCache) {
           if (v.placa && normalizarPlaca(textoLimpo).includes(normalizarPlaca(v.placa))) {
             const matchKm = textoLimpo.match(/(\d[\d\.\,]*)\s*(km|k|quilometros)/i);
@@ -499,7 +509,6 @@
               const kmNovo = matchKm ? extrairNumeroPuro(matchKm[1]) : 0;
               const horasNovas = matchHoras ? extrairNumeroPuro(matchHoras[1]) : 0;
 
-              // Atualiza Supabase
               const payload = { updated_at: new Date().toISOString() };
               if (kmNovo > 0) payload.km_horimetro_atual = kmNovo;
 
@@ -512,19 +521,19 @@
               await sbClient.from('veiculos').update(payload).eq('id', v.id);
               carregarTudoDoBanco();
 
-              return `✅ <b>Hodômetro e Horímetro Atualizados!</b><br><br>` +
+              return `✅ <b>Hodômetro e Horímetro Atualizados com Sucesso!</b><br><br>` +
                      `🚛 <b>Veículo:</b> ${v.nome} (${v.placa})<br>` +
                      (kmNovo > 0 ? `⏱️ <b>KM Atual:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
                      (horasNovas > 0 ? `⏳ <b>Horímetro:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
-                     `🟢 <b>Status:</b> Banco de dados sincronizado e revisões recalculadas!`;
+                     `🟢 <b>Banco de Dados:</b> Atualizado e revisões recalculadas!`;
             }
           }
         }
 
-        // 2. RESPOSTA INTELIGENTE COM GEMINI
+        // 2. RESPOSTA DA IA GEMINI
         const prompt = `Você é o ASSISTENTE ER da ER GUINDASTES.
 Mensagem do administrador: "${texto}".
-Responda de forma direta, inteligente e executiva em português brasileiro (se for conta, calcule; se for pergunta, responda claro).`;
+Responda de forma direta, inteligente, educada e executiva em português brasileiro (se for conta, responda o resultado; se for dúvida, explique claro).`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
           method: 'POST',
@@ -533,10 +542,9 @@ Responda de forma direta, inteligente e executiva em português brasileiro (se f
         });
 
         const json = await res.json();
-        return json.candidates?.[0]?.content?.parts?.[0]?.text || "Entendido! Como posso ajudar na frota da ER Guindastes?";
-
+        return json.candidates?.[0]?.content?.parts?.[0]?.text || "Entendido! O que deseja registrar ou consultar agora?";
       } catch (err) {
-        return "Olá! Tive uma falha de conexão temporária. Pode repetir o comando?";
+        return "Olá! Tive uma falha momentânea de conexão. Pode repetir?";
       }
     }
 
