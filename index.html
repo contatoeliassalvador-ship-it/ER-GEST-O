@@ -9,7 +9,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .input-padrao { width: 100%; padding: 0.6rem 0.8rem; font-size: 0.85rem; border-radius: 0.75rem; border: 1px solid #E2E8F0; background: #FFF; outline: none; }
+    .input-padrao { width: 100%; max-width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; font-size: 0.85rem; border-radius: 0.75rem; border: 1px solid #E2E8F0; background: #FFF; outline: none; }
     .input-padrao:focus { border-color: #1D4ED8; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
   </style>
 </head>
@@ -26,7 +26,7 @@
       <div class="space-y-3">
         <input type="email" id="auth-email" autocapitalize="none" class="input-padrao" placeholder="seu@email.com">
         <input type="password" id="auth-senha" class="input-padrao" placeholder="••••••••">
-        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#1C1E1D] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl">Entrar no Sistema</button>
+        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#1C1E1D] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl shadow-sm">Entrar no Sistema</button>
       </div>
     </div>
   </div>
@@ -45,7 +45,7 @@
   </div>
   <div id="backdrop-lateral" onclick="fecharBarraLateral()" class="fixed inset-0 bg-stone-950/60 z-40 hidden md:hidden"></div>
 
-  <!-- BARRA LATERAL -->
+  <!-- BARRA LATERAL ESCURA -->
   <aside id="barra-lateral" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#1C1E1D] text-stone-300 h-screen select-none border-r border-stone-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 flex flex-col justify-between p-5">
     <div class="space-y-6">
       <div class="flex items-center justify-between px-1">
@@ -75,7 +75,7 @@
     </div>
   </aside>
 
-  <!-- PRINCIPAL -->
+  <!-- CONTEÚDO PRINCIPAL -->
   <main class="flex-1 flex flex-col min-w-0">
     <header class="hidden md:flex bg-white/80 border-b border-stone-200/80 px-6 py-3.5 items-center justify-between">
       <div class="flex items-center gap-2 text-xs text-stone-400"><span class="uppercase tracking-wider text-[10px] font-semibold">Espaço de trabalho</span><span>/</span><span id="breadcrumb-aba" class="text-stone-900 font-semibold">Assistente</span></div>
@@ -133,7 +133,7 @@
         <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-2xs"><h3 class="text-xs font-bold text-stone-900 uppercase mb-3">Últimas Manutenções</h3><div id="ultimos-gastos-lista" class="divide-y divide-stone-100 text-xs"></div></div>
       </section>
 
-      <!-- ABA 3: MANUTENÇÕES E HISTÓRICO TÉCNICO (DESIGN EXATO DO PRINT) -->
+      <!-- ABA 3: MANUTENÇÕES (DESIGN EXATO DO PRINT) -->
       <section id="aba-manutencoes" class="space-y-4 hidden animate-fade-in">
         <div class="flex items-start justify-between gap-3 pt-1">
           <div><h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manutenções e<br class="sm:hidden"> Histórico Técnico</h1><p class="text-xs text-slate-400 mt-0.5">Controle da manutenção da sua frota</p></div>
@@ -142,20 +142,17 @@
           </button>
         </div>
 
-        <!-- BUSCA -->
         <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
           <input type="text" id="busca-manutencao" oninput="filtrarManutencoes()" placeholder="Pesquisar por placa ou veículo..." class="w-full bg-[#F1F3F5] text-xs py-3 pl-11 pr-4 rounded-2xl outline-none text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-600/20 transition">
         </div>
 
-        <!-- FILTROS TODAS / PREVENTIVAS / CORRETIVAS -->
         <div class="flex items-center gap-2 pt-0.5">
           <button id="filtro-btn-todas" onclick="setFiltroTipoManut('todas')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#0F172A] text-white shadow-xs">Todas</button>
           <button id="filtro-btn-preventivas" onclick="setFiltroTipoManut('preventiva')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200">Preventivas</button>
           <button id="filtro-btn-corretivas" onclick="setFiltroTipoManut('corretiva')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200">Corretivas</button>
         </div>
 
-        <!-- LISTA DE CARDS LIMPOS -->
         <div id="lista-manutencoes" class="space-y-4 pt-1"></div>
       </section>
 
@@ -189,8 +186,6 @@
         <button onclick="fecharDetalhesManutencao()" class="text-slate-400 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="p-3 bg-slate-50 rounded-2xl text-xs text-slate-700" id="det-descricao"></div>
-      
-      <!-- DETALHES DE KM E HORAS SIMULTÂNEOS -->
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div class="p-2.5 bg-slate-50 rounded-xl border"><span>📅 Data</span><b id="det-data" class="block mt-0.5">--</b></div>
         <div class="p-2.5 bg-slate-50 rounded-xl border"><span>💲 Valor Total</span><b id="det-valor" class="block mt-0.5">R$ 0,00</b></div>
@@ -209,7 +204,7 @@
     </div>
   </div>
 
-  <!-- MODAL CRIAR/EDITAR MANUTENÇÃO (COM KM E HORAS SIMULTÂNEOS) -->
+  <!-- MODAL CRIAR/EDITAR MANUTENÇÃO (DATA E VALOR CORRIGIDOS SEM ENCAVALAR) -->
   <div id="modal-manutencao-custom" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden z-50 overflow-y-auto">
     <div class="bg-white rounded-[2rem] p-6 max-w-xl w-full shadow-2xl my-auto space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-start border-b pb-2">
@@ -219,9 +214,9 @@
 
       <form id="form-manutencao-custom" onsubmit="salvarManutencaoCompleta(event)" class="space-y-3">
         <input type="hidden" id="m-edit-id" value="">
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="text-[11px] font-bold block mb-1">Veículo / Caminhão</label><select id="m-veic" onchange="aoTrocarVeiculoManutencao()" required class="input-padrao"></select></div>
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1">Veículo / Caminhão</label><select id="m-veic" onchange="aoTrocarVeiculoManutencao()" required class="input-padrao"></select></div>
+          <div class="min-w-0">
             <label class="text-[11px] font-bold block mb-1">Tipo</label>
             <div class="grid grid-cols-2 gap-1">
               <button type="button" id="btn-tipo-prev" onclick="setTipoManutencao('preventiva')" class="py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Preventiva</button>
@@ -251,9 +246,8 @@
           <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços realizados..."></textarea>
         </div>
 
-        <!-- BLOCO DUPLO: KM E HORAS SIMULTÂNEOS -->
+        <!-- BLOCO DUPLO: KM E HORAS -->
         <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3.5 space-y-3">
-          <!-- KM -->
           <div>
             <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mb-1">
               <span>⏱️ QUILOMETRAGEM (KM)</span><span id="badge-restante-km" class="text-emerald-600 font-extrabold">0 km restantes</span>
@@ -263,7 +257,6 @@
               <input type="number" step="1" id="m-km-prox" oninput="calcularRestanteTudo()" class="input-padrao text-xs font-bold text-blue-700" placeholder="Próximo KM">
             </div>
           </div>
-          <!-- HORAS -->
           <div class="pt-2 border-t border-blue-100">
             <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mb-1">
               <span>⏳ HORÍMETRO (HORAS DE TRABALHO)</span><span id="badge-restante-horas" class="text-orange-600 font-extrabold">0 horas restantes</span>
@@ -275,9 +268,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div><label class="text-[11px] font-bold block mb-1">Data</label><input type="date" id="m-data" required class="input-padrao"></div>
-          <div><label class="text-[11px] font-bold block mb-1">Valor (R$)</label><input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00"></div>
+        <!-- DATA E VALOR CORRIGIDOS (CADA UM NO SEU ESPAÇO SEM ENCAVALAR) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label>
+            <input type="date" id="m-data" required class="input-padrao">
+          </div>
+          <div class="min-w-0">
+            <label class="text-[11px] font-bold block mb-1 text-slate-700">Valor Total (R$)</label>
+            <input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00">
+          </div>
         </div>
 
         <div><label class="text-[11px] font-bold block mb-1">Oficina</label><input type="text" id="m-ofic" class="input-padrao" placeholder="Nome da oficina ou mecânico"></div>
@@ -286,7 +286,7 @@
           <input type="file" id="m-files" multiple accept="image/*,application/pdf" class="hidden" onchange="aoSelecionarArquivos(event)">
           <i data-lucide="camera" class="w-4 h-4 text-blue-600 mx-auto"></i>
           <span class="text-xs font-bold text-slate-800 block mt-1">Fotos e Notas Fiscais (Múltiplas)</span>
-          <span class="text-[10px] text-slate-400">Clique para selecionar da galeria ou PDF</span>
+          <span class="text-[10px] text-slate-400">Clique para selecionar fotos da galeria ou PDF</span>
         </div>
         <div id="container-previews" class="flex flex-wrap gap-2 pt-1 hidden"></div>
 
@@ -446,6 +446,7 @@
     }
     function filtrarManutencoes() { renderizarManutencoes(); }
 
+    // RENDERIZAR MANUTENÇÕES (DESIGN DO PRINT)
     function renderizarManutencoes() {
       const lista = document.getElementById('lista-manutencoes');
       if (manutencoesCache.length === 0) { lista.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-stone-400 text-xs">Nenhuma manutenção registrada.</div>'; return; }
@@ -495,6 +496,7 @@
               </div>
             </div>
 
+            <!-- GRADE 2x2 COM ÍCONES -->
             <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs pt-1 border-t border-slate-100">
               <div class="flex items-start gap-2.5">
                 <i data-lucide="calendar" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
@@ -846,23 +848,4 @@
       carregarTudoDoBanco();
     }
 
-    function trocarAba(aba) {
-      ['assistente', 'dashboard', 'manutencoes', 'veiculos', 'documentos'].forEach(a => {
-        const el = document.getElementById('aba-' + a);
-        if (el) el.classList.add('hidden');
-        const btn = document.getElementById('btn-' + a);
-        if (btn) btn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50";
-      });
-      document.getElementById('aba-' + aba)?.classList.remove('hidden');
-      const btn = document.getElementById('btn-' + aba);
-      if (btn) btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white";
-      const nomes = { assistente: 'Assistente', dashboard: 'Visão geral', manutencoes: 'Manutenções & Histórico', veiculos: 'Frota e equipamentos', documentos: 'Documentos por placa' };
-      document.getElementById('breadcrumb-aba').innerText = nomes[aba] || 'Assistente';
-      lucide.createIcons();
-    }
-
-    function abrirModal() { document.getElementById('modal-container').classList.remove('hidden'); lucide.createIcons(); }
-    function fecharModal() { document.getElementById('modal-container').classList.add('hidden'); }
-  </script>
-</body>
-</html>
+    function trocarAba(a
