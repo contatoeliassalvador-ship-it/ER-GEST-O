@@ -96,7 +96,7 @@
 
     <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto space-y-6">
 
-      <!-- ABA 1: ASSISTENTE (COM CHAT DIRETO NA TELA) -->
+      <!-- ABA 1: ASSISTENTE -->
       <section id="aba-assistente" class="space-y-6">
         <div class="space-y-3 pt-1">
           <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200 shadow-2xs"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
@@ -126,7 +126,7 @@
           </button>
         </div>
 
-        <!-- CHAT DIRETO NA TELA DO APP -->
+        <!-- CHAT INTEGRADO AO VIVO -->
         <div class="bg-white border-2 border-stone-300 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
           <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
             <div class="flex items-center gap-2">
@@ -139,12 +139,12 @@
 
           <div id="feed-chat-app" class="space-y-3 min-h-[60px] max-h-[300px] overflow-y-auto">
             <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa do caminhão para atualizar KM e horas (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B08 11008km</code>) ou registre um serviço (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono">Troca de óleo no Munk 850</code>)!
+              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa para atualizar o KM da manutenção existente (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B50 11008km 1000h</code>) ou lance um serviço novo!
             </div>
           </div>
 
           <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center pt-1">
-            <input type="text" id="input-chat-texto" placeholder="Digite a placa (ex: SYW-9B08 11008km) ou uma manutenção..." class="w-full bg-stone-50 border-2 border-stone-300 focus:border-stone-900 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
+            <input type="text" id="input-chat-texto" placeholder="Digite a placa (ex: SYW-9B50 11008km) para atualizar o caminhão..." class="w-full bg-stone-50 border-2 border-stone-300 focus:border-stone-900 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
             <button type="submit" class="absolute right-1.5 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
               <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
@@ -275,7 +275,6 @@
           <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços realizados..."></textarea>
         </div>
 
-        <!-- BLOCO DUPLO: KM E HORAS -->
         <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3.5 space-y-3">
           <div>
             <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mb-1">
@@ -349,6 +348,12 @@
 
     function normalizarPlaca(t) { return (t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
     function extrairNumeroPuro(str) { if (!str) return 0; return parseFloat(String(str).replace(/[^0-9]/g, '')) || 0; }
+    function formatarDataBR(d) {
+      if (!d) return '—';
+      if (d.includes('/')) return d;
+      const p = d.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+    }
 
     function abrirBarraLateral() { document.getElementById('barra-lateral').classList.remove('-translate-x-full'); document.getElementById('backdrop-lateral').classList.remove('hidden'); }
     function fecharBarraLateral() { document.getElementById('barra-lateral').classList.add('-translate-x-full'); document.getElementById('backdrop-lateral').classList.add('hidden'); }
@@ -414,7 +419,10 @@
         const { data: vData } = await sbClient.from('veiculos').select('*').eq('ambiente', ambienteAtual).order('nome');
         veiculosCache = vData || [];
         const { data: mData } = await sbClient.from('manutencoes').select('*, veiculos(nome, placa, tipo, km_horimetro_atual)').eq('ambiente', ambienteAtual).order('data_manutencao', { ascending: false });
-        manutencoesCache = mData || [];
+        
+        // Remove da lista qualquer registro temporário antigo de [HODÔMETRO]
+        manutencoesCache = (mData || []).filter(m => !(m.descricao_servico || '').includes('[HODÔMETRO]'));
+        
         const { data: dData } = await sbClient.from('documentos').select('*, veiculos(nome, placa)').eq('ambiente', ambienteAtual).order('created_at', { ascending: false });
         documentosCache = dData || [];
 
@@ -438,15 +446,15 @@
       document.getElementById('kpi-proximas').innerText = proximas;
       document.getElementById('kpi-atrasadas').innerText = atrasadas;
       document.getElementById('ultimos-gastos-lista').innerHTML = manutencoesCache.slice(0, 5).map(m => `
-        <div class="py-2.5 flex justify-between items-center"><div><b>${m.descricao_servico}</b><div class="text-[10px] text-stone-400">${m.data_manutencao} • ${m.veiculos?.nome || 'Veículo'}</div></div><b>${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0)}</b></div>
+        <div class="py-2.5 flex justify-between items-center"><div><b>${m.descricao_servico}</b><div class="text-[10px] text-stone-400">${formatarDataBR(m.data_manutencao)} • ${m.veiculos?.nome || 'Veículo'}</div></div><b>${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0)}</b></div>
       `).join('') || '<div class="py-4 text-center text-stone-400">Nenhuma manutenção recente.</div>';
     }
 
-    // ================= CHAT DIRETO NO APP QUE GRAVA EM MANUTENÇÕES =================
+    // ================= CHAT DIRETO NO APP QUE ATUALIZA A MANUTENÇÃO EXISTENTE =================
     function novaConversaNoApp() {
       document.getElementById('feed-chat-app').innerHTML = `
         <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-          👋 Nova conversa iniciada! Digite o KM de um caminhão (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B08 11008km</code>) ou mande uma manutenção!
+          👋 Nova conversa iniciada! Digite a placa para atualizar o caminhão (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B50 11008km 1000h</code>)!
         </div>
       `;
       trocarAbaMobile('assistente');
@@ -465,7 +473,7 @@
       const feed = document.getElementById('feed-chat-app');
       feed.innerHTML += `
         <div id="${loadingId}" class="flex items-center gap-2 p-3 bg-stone-100 rounded-2xl text-xs text-stone-500 w-fit">
-          <span class="inline-block animate-spin">↻</span> Gravando no sistema...
+          <span class="inline-block animate-spin">↻</span> Atualizando manutenção do caminhão...
         </div>
       `;
       feed.scrollTop = feed.scrollHeight;
@@ -488,13 +496,12 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
-    // PROCESSAMENTO DO CHAT COM GRAVAÇÃO DIRETA EM VEÍCULOS E EM MANUTENÇÕES
+    // ATUALIZA DIRETAMENTE A MANUTENÇÃO EXISTENTE SEM CRIAR CARTÃO NOVO
     async function processarComandoApp(texto) {
       try {
         const textoLimpo = texto.trim();
         const textoUpper = textoLimpo.toUpperCase();
 
-        // 1. Busca todas as placas diretamente no Supabase
         const { data: todosVeiculos } = await sbClient.from('veiculos').select('*');
         const listaVeics = todosVeiculos || veiculosCache;
 
@@ -506,7 +513,7 @@
           }
         }
 
-        // Se encontrou a placa
+        // Se encontrou o caminhão pela placa
         if (veiculoAchado) {
           const matchKm = textoLimpo.match(/(\d[\d\.\,]*)\s*(km|k|quilometros)/i);
           const matchHoras = textoLimpo.match(/(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)/i);
@@ -514,84 +521,75 @@
           const kmNovo = matchKm ? extrairNumeroPuro(matchKm[1]) : 0;
           const horasNovas = matchHoras ? extrairNumeroPuro(matchHoras[1]) : 0;
 
-          // Extrai valor em dinheiro se o usuário falou de valor (ex: "850 reais" ou "valor 850")
-          const matchValor = textoLimpo.match(/(r\$|\$|valor)\s*(\d[\d\.\,]*)/i) || textoLimpo.match(/(\d[\d\.\,]*)\s*(reais|conto)/i);
-          const valorInformado = matchValor ? extrairNumeroPuro(matchValor[2] || matchValor[1]) : 0;
-
-          if (kmNovo > 0 || horasNovas > 0 || valorInformado > 0) {
-            // A) Atualiza o Veículo
+          if (kmNovo > 0 || horasNovas > 0) {
+            // 1. Atualiza o cadastro do Veículo
             const payloadVeic = { updated_at: new Date().toISOString() };
             if (kmNovo > 0) payloadVeic.km_horimetro_atual = kmNovo;
 
-            let meta = {};
-            if (veiculoAchado.observacoes) { try { meta = JSON.parse(veiculoAchado.observacoes); } catch(e) {} }
-            if (kmNovo > 0) meta.km_atual = kmNovo;
-            if (horasNovas > 0) meta.horas_atual = horasNovas;
-            payloadVeic.observacoes = JSON.stringify(meta);
+            let metaVeic = {};
+            if (veiculoAchado.observacoes) { try { metaVeic = JSON.parse(veiculoAchado.observacoes); } catch(e) {} }
+            if (kmNovo > 0) metaVeic.km_atual = kmNovo;
+            if (horasNovas > 0) metaVeic.horas_atual = horasNovas;
+            payloadVeic.observacoes = JSON.stringify(metaVeic);
 
             await sbClient.from('veiculos').update(payloadVeic).eq('id', veiculoAchado.id);
 
-            // B) GRAVA REGISTRO OFICIAL NA TABELA DE MANUTENÇÕES!
-            let descServico = textoLimpo.replace(/[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}/i, '').replace(/(\d[\d\.\,]*)\s*(km|h|horas|reais)/gi, '').trim();
-            if (!descServico || descServico.length < 3) {
-              descServico = `[HODÔMETRO] Apontamento de ${kmNovo > 0 ? kmNovo.toLocaleString('pt-BR') + ' km' : ''} ${horasNovas > 0 ? horasNovas.toLocaleString('pt-BR') + ' h' : ''}`.trim();
-            } else {
-              descServico = `[PREVENTIVA] ${descServico}`;
+            // 2. ATUALIZA NA MANUTENÇÃO JÁ EXISTENTE DESTE CAMINHÃO (NÃO CRIA NOVO CARTÃO!)
+            const { data: manutsExistentes } = await sbClient
+              .from('manutencoes')
+              .select('*')
+              .eq('veiculo_id', veiculoAchado.id)
+              .order('data_manutencao', { ascending: false });
+
+            // Se existe manutenção desse caminhão (como a do Pipa), atualiza nela!
+            if (manutsExistentes && manutsExistentes.length > 0) {
+              const manutAlvo = manutsExistentes[0];
+              let metaManut = {};
+              if (manutAlvo.observacoes) {
+                try { metaManut = JSON.parse(manutAlvo.observacoes); } catch(e) {}
+              }
+              if (kmNovo > 0) metaManut.km_atual = kmNovo;
+              if (horasNovas > 0) metaManut.horas_atual = horasNovas;
+
+              const payloadManut = {
+                observacoes: JSON.stringify(metaManut)
+              };
+              if (kmNovo > 0) payloadManut.km_horimetro = kmNovo;
+
+              await sbClient.from('manutencoes').update(payloadManut).eq('id', manutAlvo.id);
             }
 
-            const kmFinal = kmNovo > 0 ? kmNovo : (veiculoAchado.km_horimetro_atual || 0);
-
-            await sbClient.from('manutencoes').insert({
-              user_id: usuarioAtual.id,
-              ambiente: veiculoAchado.ambiente || ambienteAtual,
-              veiculo_id: veiculoAchado.id,
-              descricao_servico: descServico,
-              data_manutencao: new Date().toISOString().slice(0, 10),
-              km_horimetro: kmFinal,
-              proximo_km_horimetro: kmFinal > 0 ? (kmFinal + 10000) : 0,
-              valor: valorInformado,
-              oficina_fornecedor: 'Registro Direto pelo Chat',
-              observacoes: JSON.stringify({
-                km_atual: kmFinal,
-                km_prox: kmFinal > 0 ? (kmFinal + 10000) : 0,
-                horas_atual: horasNovas,
-                horas_prox: horasNovas > 0 ? (horasNovas + 250) : 0
-              })
-            });
-
-            // Atualiza tudo na tela instantaneamente
+            // Recarrega os dados do banco imediatamente
             await carregarTudoDoBanco();
 
-            return `✅ <b>Registrado com Sucesso na Frota e nas Manutenções!</b><br><br>` +
+            return `✅ <b>Manutenção Existente Atualizada com Sucesso!</b><br><br>` +
                    `🚛 <b>Veículo:</b> ${veiculoAchado.nome} (${veiculoAchado.placa})<br>` +
-                   (kmFinal > 0 ? `⏱️ <b>KM Registrado:</b> ${new Intl.NumberFormat('pt-BR').format(kmFinal)} km<br>` : '') +
-                   (horasNovas > 0 ? `⏳ <b>Horas Registradas:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
-                   (valorInformado > 0 ? `💰 <b>Valor:</b> ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorInformado)}<br>` : '') +
-                   `🔧 <b>Serviço:</b> ${descServico}<br><br>` +
-                   `<i>Abra a aba <b>Manutenções & Histórico</b> para ver o cartão que acabou de ser criado!</i>`;
+                   (kmNovo > 0 ? `⏱️ <b>KM Atualizado:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
+                   (horasNovas > 0 ? `⏳ <b>Horímetro Atualizado:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
+                   `🟢 <i>Nenhum cartão novo criado: o KM e as Horas foram gravados diretamente no cartão existente do seu caminhão!</i>`;
           }
         }
 
-        // Se tem formato de placa mas não achou
+        // Se digitou uma placa que não existe
         const regexPlaca = /[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}/i;
         const matchP = textoUpper.match(regexPlaca);
         if (matchP && !veiculoAchado) {
           const cadastradas = listaVeics.map(v => v.placa).filter(Boolean).join(', ');
-          return `⚠️ A placa <b>${matchP[0]}</b> não foi encontrada no banco.<br><br>Placas cadastradas: ${cadastradas || 'Nenhuma'}.<br>Cadastre o veículo na aba <b>Frota e equipamentos</b> primeiro!`;
+          return `⚠️ A placa <b>${matchP[0]}</b> não está cadastrada.<br>Placas no sistema: ${cadastradas || 'Nenhuma'}.`;
         }
 
-        // Se for cálculo ou dúvida
+        // Cálculos matemáticos
         if (textoLimpo.match(/\d+\s*[\+\-\*\/xX]\s*\d+/)) {
           try {
             const exp = textoLimpo.replace(/x/gi, '*').replace(/[^0-9\+\-\*\/\.]/g, '');
             const calc = Function(`'use strict'; return (${exp})`)();
-            return `🔢 <b>Resultado da conta:</b> ${new Intl.NumberFormat('pt-BR').format(calc)}`;
+            return `🔢 <b>Resultado:</b> ${new Intl.NumberFormat('pt-BR').format(calc)}`;
           } catch(e) {}
         }
 
-        return `Entendido! Você pode mandar o KM do caminhão (ex: <b>SYW-9B08 11008km</b>) ou registrar um serviço de manutenção com valor e peças!`;
+        return `Entendido! Digite a placa e o KM para atualizar o caminhão na hora (ex: <b>SYW-9B50 11008km</b>)!`;
       } catch (err) {
-        return `Ocorreu um erro ao processar: ${err.message || err}`;
+        return `Ocorreu um erro: ${err.message || err}`;
       }
     }
 
@@ -685,7 +683,7 @@
             <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs pt-1 border-t border-slate-100">
               <div class="flex items-start gap-2.5">
                 <i data-lucide="calendar" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Data</span><span class="font-extrabold text-slate-900 text-xs">${m.data_manutencao || '—'}</span></div>
+                <div><span class="text-slate-400 text-[10px] block">Data</span><span class="font-extrabold text-slate-900 text-xs">${formatarDataBR(m.data_manutencao)}</span></div>
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="gauge" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
@@ -723,7 +721,7 @@
       document.getElementById('det-veiculo-badge').innerText = `${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})`;
       document.getElementById('det-titulo').innerText = m.descricao_servico;
       document.getElementById('det-descricao').innerText = m.descricao_servico;
-      document.getElementById('det-data').innerText = m.data_manutencao || '—';
+      document.getElementById('det-data').innerText = formatarDataBR(m.data_manutencao);
       document.getElementById('det-valor').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
       document.getElementById('det-km').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(kmAtual)} km | Próx: ${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
       document.getElementById('det-horas').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(horasAtual)} h | Próx: ${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
