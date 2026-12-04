@@ -755,4 +755,301 @@
       }
 
       document.getElementById('modal-acessar-manutencao').classList.remove('hidden');
-      l
+      lucide.createIcons();
+    }
+    function fecharDetalhesManutencao() { document.getElementById('modal-acessar-manutencao').classList.add('hidden'); }
+
+    function abrirFotoViewer(url) {
+      document.getElementById('foto-viewer-img').src = url;
+      document.getElementById('foto-viewer-download').href = url;
+      document.getElementById('modal-foto-viewer').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function fecharFotoViewer() { document.getElementById('modal-foto-viewer').classList.add('hidden'); }
+
+    function abrirModalManutencao() {
+      document.getElementById('m-edit-id').value = "";
+      document.getElementById('modal-manut-titulo').innerText = "Registrar Manutenção";
+      document.getElementById('form-manutencao-custom').reset();
+      document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
+      setTipoManutencao('preventiva');
+      arquivosSelecionadosManut = [];
+      renderizarPreviews();
+
+      const sel = document.getElementById('m-veic');
+      sel.innerHTML = veiculosCache.map(v => `<option value="${v.id}" data-atual="${v.km_horimetro_atual || 0}">${v.nome} (${v.placa || 'S/P'})</option>`).join('');
+
+      aoTrocarVeiculoManutencao();
+      document.getElementById('modal-manutencao-custom').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function fecharModalManutencao() { document.getElementById('modal-manutencao-custom').classList.add('hidden'); }
+
+    function setTipoManutencao(t) {
+      document.getElementById('m-tipo').value = t;
+      const bp = document.getElementById('btn-tipo-prev'), bc = document.getElementById('btn-tipo-corr');
+      if (t === 'preventiva') {
+        bp.className = "py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white";
+        bc.className = "py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border";
+      } else {
+        bc.className = "py-2 px-2 rounded-xl text-xs font-bold bg-amber-600 text-white";
+        bp.className = "py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border";
+      }
+    }
+
+    function aoTrocarVeiculoManutencao() {
+      const sel = document.getElementById('m-veic');
+      const opt = sel.options[sel.selectedIndex];
+      const val = parseFloat(opt?.getAttribute('data-atual') || 0);
+
+      document.getElementById('m-km-atual').value = val;
+      document.getElementById('m-km-prox').value = val + 10000;
+      document.getElementById('m-horas-atual').value = val > 0 ? Math.floor(val / 25) : 0;
+      document.getElementById('m-horas-prox').value = (parseFloat(document.getElementById('m-horas-atual').value) || 0) + 250;
+      calcularRestanteTudo();
+    }
+
+    function calcularRestanteTudo() {
+      const ka = parseFloat(document.getElementById('m-km-atual').value || 0);
+      const kp = parseFloat(document.getElementById('m-km-prox').value || 0);
+      const ha = parseFloat(document.getElementById('m-horas-atual').value || 0);
+      const hp = parseFloat(document.getElementById('m-horas-prox').value || 0);
+
+      const rk = kp - ka;
+      const rh = hp - ha;
+
+      document.getElementById('badge-restante-km').innerText = `${new Intl.NumberFormat('pt-BR').format(rk)} km restantes`;
+      document.getElementById('badge-restante-horas').innerText = `${new Intl.NumberFormat('pt-BR').format(rh)} horas restantes`;
+    }
+
+    function limparFormularioManutencao() {
+      document.getElementById('form-manutencao-custom').reset();
+      document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
+      setTipoManutencao('preventiva');
+      arquivosSelecionadosManut = [];
+      renderizarPreviews();
+      aoTrocarVeiculoManutencao();
+    }
+
+    function aoSelecionarArquivos(e) {
+      arquivosSelecionadosManut = [...arquivosSelecionadosManut, ...Array.from(e.target.files)];
+      renderizarPreviews();
+    }
+
+    function removerArquivo(idx) {
+      arquivosSelecionadosManut.splice(idx, 1);
+      renderizarPreviews();
+    }
+
+    function renderizarPreviews() {
+      const c = document.getElementById('container-previews');
+      if (arquivosSelecionadosManut.length === 0) { c.classList.add('hidden'); c.innerHTML = ''; return; }
+      c.classList.remove('hidden');
+      c.innerHTML = arquivosSelecionadosManut.map((f, i) => `
+        <div class="relative bg-white border p-1.5 rounded-xl text-xs flex items-center gap-1">
+          <span class="truncate max-w-[90px]">${f.name}</span>
+          <button type="button" onclick="removerArquivo(${i})" class="text-red-500 font-bold ml-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function salvarManutencaoCompleta(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-salvar-custom');
+      btn.innerText = "Salvando..."; btn.disabled = true;
+
+      const editId = document.getElementById('m-edit-id').value;
+      const veiculoId = document.getElementById('m-veic').value;
+      const tipo = document.getElementById('m-tipo').value;
+      const cat = document.getElementById('m-categoria').value;
+      const descLimpa = document.getElementById('m-desc').value.trim();
+      const descFinal = `[${tipo.toUpperCase()} | ${cat.toUpperCase()}] ${descLimpa}`;
+
+      const kmAtual = parseFloat(document.getElementById('m-km-atual').value || 0);
+      const kmProx = parseFloat(document.getElementById('m-km-prox').value || 0);
+      const horasAtual = parseFloat(document.getElementById('m-horas-atual').value || 0);
+      const horasProx = parseFloat(document.getElementById('m-horas-prox').value || 0);
+
+      let anexos = [];
+      if (editId) {
+        const mAntiga = manutencoesCache.find(x => x.id === editId);
+        if (mAntiga) anexos = extrairMetadados(mAntiga).anexos;
+      }
+
+      for (let i = 0; i < arquivosSelecionadosManut.length; i++) {
+        const f = arquivosSelecionadosManut[i];
+        const isPdf = f.name.toLowerCase().endsWith('.pdf') || f.type.includes('pdf');
+        const path = `${usuarioAtual.id}/manut_${Date.now()}_${i}.${f.name.split('.').pop()}`;
+        const { error } = await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
+        if (!error) {
+          const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
+          if (s) anexos.push({ nome: f.name, url: s.signedUrl, path, tipo: isPdf ? 'pdf' : 'image' });
+        }
+      }
+
+      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx });
+
+      const payload = {
+        ambiente: ambienteAtual,
+        veiculo_id: veiculoId,
+        descricao_servico: descFinal,
+        data_manutencao: document.getElementById('m-data').value,
+        km_horimetro: kmAtual > 0 ? kmAtual : horasAtual,
+        proximo_km_horimetro: kmProx > 0 ? kmProx : horasProx,
+        valor: parseFloat(document.getElementById('m-val').value || 0),
+        oficina_fornecedor: document.getElementById('m-ofic').value.trim(),
+        comprovante_url: anexos.length > 0 ? JSON.stringify(anexos) : null,
+        observacoes: observacoesJSON
+      };
+
+      if (editId) {
+        await sbClient.from('manutencoes').update(payload).eq('id', editId);
+      } else {
+        payload.user_id = usuarioAtual.id;
+        await sbClient.from('manutencoes').insert(payload);
+      }
+
+      if (kmAtual > 0) await sbClient.from('veiculos').update({ km_horimetro_atual: kmAtual }).eq('id', veiculoId);
+      fecharModalManutencao();
+      carregarTudoDoBanco();
+    }
+
+    function editarManutencao(id) {
+      const m = manutencoesCache.find(x => x.id === id);
+      if (!m) return;
+      abrirModalManutencao();
+      document.getElementById('modal-manut-titulo').innerText = "Editar Manutenção";
+      document.getElementById('m-edit-id').value = m.id;
+      document.getElementById('m-veic').value = m.veiculo_id || '';
+
+      const { kmAtual, kmProx, horasAtual, horasProx } = extrairMetadados(m);
+      document.getElementById('m-km-atual').value = kmAtual;
+      document.getElementById('m-km-prox').value = kmProx;
+      document.getElementById('m-horas-atual').value = horasAtual;
+      document.getElementById('m-horas-prox').value = horasProx;
+
+      let desc = m.descricao_servico || '';
+      if (desc.includes('[PREVENTIVA')) setTipoManutencao('preventiva');
+      else if (desc.includes('[CORRETIVA')) setTipoManutencao('corretiva');
+      document.getElementById('m-desc').value = desc.replace(/\[[^\]]+\]/g, '').trim();
+
+      document.getElementById('m-data').value = m.data_manutencao || '';
+      document.getElementById('m-val').value = m.valor || 0;
+      document.getElementById('m-ofic').value = m.oficina_fornecedor || '';
+      calcularRestanteTudo();
+    }
+
+    // VEÍCULOS & DOCUMENTOS
+    function renderizarVeiculos() {
+      document.getElementById('lista-veiculos').innerHTML = veiculosCache.map(v => `
+        <div class="p-4 bg-white border rounded-2xl space-y-2">
+          <div class="flex justify-between items-start"><div><span class="text-[9px] bg-stone-100 px-1 rounded uppercase font-bold">${v.tipo}</span><h3 class="text-sm font-bold mt-1">${v.nome}</h3></div><button onclick="excluirRegistro('veiculos', '${v.id}')" class="text-stone-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
+          <div class="text-xs text-stone-500 pt-2 border-t flex justify-between"><span>Placa: <b>${v.placa || 'S/P'}</b></span><span>Uso: <b>${v.km_horimetro_atual}</b></span></div>
+        </div>
+      `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum veículo.</div>';
+      lucide.createIcons();
+    }
+
+    function abrirModalVeiculo() {
+      document.getElementById('modal-titulo').innerText = "Cadastrar Veículo";
+      document.getElementById('modal-corpo').innerHTML = `
+        <div class="space-y-3">
+          <div><label class="text-[11px] font-semibold">Nome</label><input id="v-nome" class="input-padrao" placeholder="Ex: Munck Scania"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px] font-semibold">Tipo</label><select id="v-tipo" class="input-padrao"><option>Caminhão</option><option>Guindaste</option><option>Carro</option><option>Outro</option></select></div>
+            <div><label class="text-[11px] font-semibold">Placa</label><input id="v-placa" class="input-padrao" placeholder="ABC-1234"></div>
+          </div>
+          <div><label class="text-[11px] font-semibold">KM / Horímetro Inicial</label><input id="v-km" type="number" step="0.1" class="input-padrao" placeholder="0"></div>
+          <button type="button" onclick="salvarVeiculo()" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Salvar Veículo</button>
+        </div>
+      `;
+      abrirModal();
+    }
+
+    async function salvarVeiculo() {
+      await sbClient.from('veiculos').insert({
+        user_id: usuarioAtual.id,
+        ambiente: ambienteAtual,
+        nome: document.getElementById('v-nome').value,
+        tipo: document.getElementById('v-tipo').value,
+        placa: document.getElementById('v-placa').value,
+        km_horimetro_atual: parseFloat(document.getElementById('v-km').value || 0)
+      });
+      fecharModal();
+      carregarTudoDoBanco();
+    }
+
+    function renderizarDocumentos() {
+      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
+      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
+
+      let docs = placaFiltroAtual === 'todos' ? documentosCache : documentosCache.filter(d => d.veiculo_id === placaFiltroAtual);
+      document.getElementById('grade-documentos').innerHTML = docs.map(d => `
+        <div class="p-4 bg-white border border-stone-200 rounded-2xl flex justify-between items-center text-xs shadow-2xs">
+          <div><div class="font-bold">${d.titulo}</div><div class="text-[10px] text-stone-400">${d.categoria} • ${d.veiculos?.placa || 'Geral'}</div></div>
+          <a href="${d.arquivo_url}" target="_blank" class="text-[#E06A3B] font-bold">Baixar</a>
+        </div>
+      `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum documento.</div>';
+      lucide.createIcons();
+    }
+    function filtrarDocs(id) { placaFiltroAtual = id; renderizarDocumentos(); }
+
+    function abrirModalDoc() {
+      document.getElementById('modal-titulo').innerText = "Anexar Documento";
+      let opts = '<option value="">Geral</option>' + veiculosCache.map(v => `<option value="${v.id}">${v.nome} (${v.placa})</option>`).join('');
+      document.getElementById('modal-corpo').innerHTML = `
+        <div class="space-y-3">
+          <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="CRLV 2026..."></div>
+          <div><label class="text-[11px] font-semibold">Veículo</label><select id="d-veic" class="input-padrao">${opts}</select></div>
+          <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs"></div>
+          <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
+        </div>
+      `;
+      abrirModal();
+    }
+
+    async function salvarDocumento() {
+      const f = document.getElementById('d-file').files[0];
+      if (!f) return alert('Selecione um arquivo.');
+      const path = `${usuarioAtual.id}/doc_${Date.now()}.${f.name.split('.').pop()}`;
+      await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
+      const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
+      await sbClient.from('documentos').insert({
+        user_id: usuarioAtual.id,
+        ambiente: ambienteAtual,
+        veiculo_id: document.getElementById('d-veic').value || null,
+        titulo: document.getElementById('d-titulo').value,
+        categoria: 'Documento',
+        arquivo_url: s.signedUrl,
+        arquivo_path: path
+      });
+      fecharModal();
+      carregarTudoDoBanco();
+    }
+
+    async function excluirRegistro(tabela, id) {
+      if (!confirm('Deseja excluir este registro?')) return;
+      await sbClient.from(tabela).delete().eq('id', id);
+      carregarTudoDoBanco();
+    }
+
+    function trocarAba(aba) {
+      ['assistente', 'dashboard', 'manutencoes', 'veiculos', 'documentos'].forEach(a => {
+        const el = document.getElementById('aba-' + a);
+        if (el) el.classList.add('hidden');
+        const btn = document.getElementById('btn-' + a);
+        if (btn) btn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50";
+      });
+      document.getElementById('aba-' + aba)?.classList.remove('hidden');
+      const btn = document.getElementById('btn-' + aba);
+      if (btn) btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white";
+      const nomes = { assistente: 'Assistente', dashboard: 'Visão geral', manutencoes: 'Manutenções & Histórico', veiculos: 'Frota e equipamentos', documentos: 'Documentos por placa' };
+      document.getElementById('breadcrumb-aba').innerText = nomes[aba] || 'Assistente';
+      lucide.createIcons();
+    }
+
+    function abrirModal() { document.getElementById('modal-container').classList.remove('hidden'); lucide.createIcons(); }
+    function fecharModal() { document.getElementById('modal-container').classList.add('hidden'); }
+  </script>
+</body>
+</html>
