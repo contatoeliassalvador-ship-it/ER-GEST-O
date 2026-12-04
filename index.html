@@ -4,17 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ASSISTENTE ER - GUINDASTES & OPERAÇÕES</title>
-  <!-- Ícone ER GESTÃO para iPhone e navegadores -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
-  <link rel="icon" type="image/png" sizes="512x512" href="/apple-touch-icon.png?v=2">
-  <meta name="theme-color" content="#061945">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .input-padrao { width: 100%; box-sizing: border-box; padding: 0.65rem 0.85rem; font-size: 0.85rem; border-radius: 0.75rem; border: 1px solid #E2E8F0; background: #FFF; outline: none; }
-    .input-padrao:focus { border-color: #1D4ED8; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15); }
+    .input-padrao:focus { border-color: #2457C5; box-shadow: 0 0 0 2px rgba(36, 87, 197, 0.12); }
+    :root { --er-azul: #2457C5; --er-azul-escuro: #173B7A; }
+    .er-card { background: #fff; border: 1px solid #E8EDF5; border-radius: 1.1rem; }
+    .prazo-status { display:inline-flex; align-items:center; gap:.35rem; padding:.3rem .6rem; border-radius:999px; font-size:10px; font-weight:800; white-space:nowrap; }
+    .prazo-verde { color:#15803D; background:#DCFCE7; }
+    .prazo-laranja { color:#C2410C; background:#FFEDD5; }
+    .prazo-vermelho { color:#B91C1C; background:#FEE2E2; }
   </style>
 </head>
 <body class="bg-[#FBFBFA] text-slate-900 min-h-screen flex flex-col md:flex-row relative">
@@ -23,24 +25,24 @@
   <div id="tela-login" class="fixed inset-0 bg-[#FBFBFA] z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white border border-stone-200 rounded-3xl p-8 shadow-sm space-y-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#E06A3B] text-white flex items-center justify-center font-bold text-sm">ER</div>
+        <div class="w-10 h-10 rounded-xl bg-[#2457C5] text-white flex items-center justify-center font-bold text-sm">ER</div>
         <div><h1 class="text-base font-bold text-stone-900">ASSISTENTE ER</h1><p class="text-[10px] uppercase tracking-widest text-stone-400">GUINDASTES & OPERAÇÕES</p></div>
       </div>
       <div id="erro-login" class="hidden p-3 rounded-xl bg-red-100 text-red-800 text-xs font-bold border border-red-300"></div>
       <div class="space-y-3">
         <input type="email" id="auth-email" autocapitalize="none" class="input-padrao" placeholder="seu@email.com">
         <input type="password" id="auth-senha" class="input-padrao" placeholder="••••••••">
-        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#1C1E1D] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl shadow-sm">Entrar no Sistema</button>
+        <button type="button" onclick="realizarLogin()" id="btn-entrar" class="w-full py-3 bg-[#173B7A] hover:bg-stone-800 text-white font-semibold text-xs rounded-xl shadow-sm">Entrar no Sistema</button>
       </div>
     </div>
   </div>
 
   <!-- BARRA MOBILE -->
-  <div class="md:hidden bg-[#1C1E1D] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800 shadow-sm">
+  <div class="md:hidden bg-[#173B7A] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800 shadow-sm">
     <div class="flex items-center gap-2.5">
       <button onclick="abrirBarraLateral()" class="p-1.5 rounded-xl bg-stone-800 text-stone-200"><i data-lucide="menu" class="w-5 h-5"></i></button>
-      <div class="w-7 h-7 rounded-lg bg-[#E06A3B] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
-      <span class="text-xs font-bold tracking-wider">ASSISTENTE <span class="text-[#E06A3B]">ER</span></span>
+      <div class="w-7 h-7 rounded-lg bg-[#2457C5] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
+      <span class="text-xs font-bold tracking-wider">ASSISTENTE <span class="text-[#2457C5]">ER</span></span>
     </div>
     <button onclick="alternarContextoDrop()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-700 bg-stone-800 text-[11px] font-semibold">
       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="label-ambiente-mobile">ER Guindastes</span>
@@ -50,12 +52,12 @@
   <div id="backdrop-lateral" onclick="fecharBarraLateral()" class="fixed inset-0 bg-stone-950/60 z-40 hidden md:hidden"></div>
 
   <!-- BARRA LATERAL -->
-  <aside id="barra-lateral" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#1C1E1D] text-stone-300 h-screen select-none border-r border-stone-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 flex flex-col justify-between p-5">
+  <aside id="barra-lateral" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#173B7A] text-stone-300 h-screen select-none border-r border-stone-800 transform -translate-x-full md:translate-x-0 md:static transition-transform duration-300 flex flex-col justify-between p-5">
     <div class="space-y-6">
       <div class="flex items-center justify-between px-1">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-[#E06A3B] text-white flex items-center justify-center font-bold text-xs">ER</div>
-          <div><h1 class="text-xs font-bold text-white">ASSISTENTE <span class="text-[#E06A3B]">ER</span></h1><p class="text-[9px] uppercase tracking-widest text-stone-400">GUINDASTES & OPERAÇÕES</p></div>
+          <div class="w-9 h-9 rounded-xl bg-[#2457C5] text-white flex items-center justify-center font-bold text-xs">ER</div>
+          <div><h1 class="text-xs font-bold text-white">ASSISTENTE <span class="text-[#2457C5]">ER</span></h1><p class="text-[9px] uppercase tracking-widest text-stone-400">GUINDASTES & OPERAÇÕES</p></div>
         </div>
         <button onclick="fecharBarraLateral()" class="md:hidden text-stone-400 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
@@ -112,19 +114,19 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button onclick="trocarAba('manutencoes')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[11px] text-stone-400 mt-0.5">Serviços, KM, Horas e Fotos</p></div></div>
+              <div class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 text-stone-500 group-hover:text-[#2457C5]"></i><div><h3 class="text-xs font-bold text-stone-900">Cuidar da frota</h3><p class="text-[11px] text-stone-400 mt-0.5">Serviços, KM, Horas e Fotos</p></div></div>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
             </div>
           </button>
           <button onclick="trocarAba('veiculos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[11px] text-stone-400 mt-0.5">Gerenciar caminhões</p></div></div>
+              <div class="flex items-center gap-3"><i data-lucide="truck" class="w-4 h-4 text-stone-500 group-hover:text-[#2457C5]"></i><div><h3 class="text-xs font-bold text-stone-900">Frota e equipamentos</h3><p class="text-[11px] text-stone-400 mt-0.5">Gerenciar caminhões</p></div></div>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
             </div>
           </button>
           <button onclick="trocarAba('documentos')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
-              <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#E06A3B]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[11px] text-stone-400 mt-0.5">CRLV e laudos</p></div></div>
+              <div class="flex items-center gap-3"><i data-lucide="folder" class="w-4 h-4 text-stone-500 group-hover:text-[#2457C5]"></i><div><h3 class="text-xs font-bold text-stone-900">Documentos por placa</h3><p class="text-[11px] text-stone-400 mt-0.5">CRLV e laudos</p></div></div>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-stone-300"></i>
             </div>
           </button>
@@ -134,7 +136,7 @@
         <div class="bg-white border-2 border-stone-300 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
           <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
             <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-lg bg-[#E06A3B] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
+              <div class="w-6 h-6 rounded-lg bg-[#2457C5] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
               <span class="text-xs font-bold text-stone-900">Chat do Assistente ER</span>
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             </div>
@@ -143,13 +145,13 @@
 
           <div id="feed-chat-app" class="space-y-3 min-h-[60px] max-h-[300px] overflow-y-auto">
             <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa para atualizar o KM da manutenção existente (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B50 11008km 1000h</code>) ou lance um serviço novo!
+              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa para atualizar o KM da manutenção existente (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#2457C5]">SYW-9B50 11008km 1000h</code>) ou lance um serviço novo!
             </div>
           </div>
 
           <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center pt-1">
             <input type="text" id="input-chat-texto" placeholder="Digite a placa (ex: SYW-9B50 11008km) para atualizar o caminhão..." class="w-full bg-stone-50 border-2 border-stone-300 focus:border-stone-900 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
-            <button type="submit" class="absolute right-1.5 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
+            <button type="submit" class="absolute right-1.5 p-2 rounded-xl bg-[#173B7A] hover:bg-[#1D46A3] text-white active:scale-95 transition shadow-xs">
               <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
           </form>
@@ -170,7 +172,7 @@
       <section id="aba-manutencoes" class="space-y-4 hidden">
         <div class="flex items-start justify-between gap-3 pt-1">
           <div><h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Manutenções e<br class="sm:hidden"> Histórico Técnico</h1><p class="text-xs text-slate-400 mt-0.5">Controle da manutenção da sua frota</p></div>
-          <button onclick="abrirModalManutencao()" class="px-4 py-2.5 bg-[#0F172A] hover:bg-black text-white text-xs font-bold rounded-2xl flex items-center gap-1.5 shadow-sm active:scale-95 transition shrink-0">
+          <button onclick="abrirModalManutencao()" class="px-4 py-2.5 bg-[#2457C5] hover:bg-[#1D46A3] text-white text-xs font-bold rounded-2xl flex items-center gap-1.5 shadow-sm active:scale-95 transition shrink-0">
             <span class="text-base font-light">+</span><div class="text-left leading-tight">Nova<br>Manutenção</div>
           </button>
         </div>
@@ -181,7 +183,7 @@
         </div>
 
         <div class="flex items-center gap-2 pt-0.5">
-          <button id="filtro-btn-todas" onclick="setFiltroTipoManut('todas')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#0F172A] text-white shadow-xs">Todas</button>
+          <button id="filtro-btn-todas" onclick="setFiltroTipoManut('todas')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#2457C5] text-white shadow-xs">Todas</button>
           <button id="filtro-btn-preventivas" onclick="setFiltroTipoManut('preventiva')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200">Preventivas</button>
           <button id="filtro-btn-corretivas" onclick="setFiltroTipoManut('corretiva')" class="px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200">Corretivas</button>
         </div>
@@ -193,7 +195,7 @@
       <section id="aba-veiculos" class="space-y-4 hidden">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-stone-900">Frota e Equipamentos</h2>
-          <button onclick="abrirModalVeiculo()" class="px-4 py-2 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">+ Cadastrar Veículo</button>
+          <button onclick="abrirModalVeiculo()" class="px-4 py-2 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">+ Cadastrar Veículo</button>
         </div>
         <div id="lista-veiculos" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
       </section>
@@ -202,7 +204,7 @@
       <section id="aba-documentos" class="space-y-4 hidden">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-stone-900">Documentos por Placa</h2>
-          <button onclick="abrirModalDoc()" class="px-4 py-2 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
+          <button onclick="abrirModalDoc()" class="px-4 py-2 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
         </div>
         <div id="filtro-placas" class="flex flex-wrap gap-2"></div>
         <div id="grade-documentos" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
@@ -227,7 +229,7 @@
       </div>
       <div class="p-2.5 bg-slate-50 rounded-xl text-xs flex justify-between"><span>Oficina:</span><b id="det-oficina">Não informada</b></div>
       <div class="space-y-2 pt-2 border-t">
-        <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5 text-[#E06A3B]"></i> Fotos e Documentos</h4>
+        <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5 text-[#2457C5]"></i> Fotos e Documentos</h4>
         <div id="det-anexos-galeria" class="space-y-2"></div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
@@ -272,6 +274,11 @@
             <option value="Suspensão">Suspensão & Lanças</option>
             <option value="Outros">Outros Reparos</option>
           </select>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold block mb-1">Título da manutenção</label>
+          <input type="text" id="m-titulo" maxlength="120" required class="input-padrao" placeholder="Ex.: Troca de óleo e filtros">
         </div>
 
         <div>
@@ -321,11 +328,12 @@
           <span class="text-xs font-bold text-slate-800 block mt-1">Fotos e Notas Fiscais (Múltiplas)</span>
           <span class="text-[10px] text-slate-400">Clique para selecionar fotos da galeria ou PDF</span>
         </div>
+        <div id="container-anexos-existentes" class="flex flex-wrap gap-2 pt-1"></div>
         <div id="container-previews" class="flex flex-wrap gap-2 pt-1 hidden"></div>
 
         <div class="grid grid-cols-3 gap-2 pt-2 border-t">
           <button type="button" onclick="limparFormularioManutencao()" class="py-2.5 border rounded-xl text-xs font-bold text-slate-600">Limpar</button>
-          <button type="submit" id="btn-salvar-custom" class="col-span-2 py-2.5 bg-[#0F172A] hover:bg-black text-white text-xs font-bold rounded-xl shadow-md">Salvar Manutenção</button>
+          <button type="submit" id="btn-salvar-custom" class="col-span-2 py-2.5 bg-[#2457C5] hover:bg-[#1D46A3] text-white text-xs font-bold rounded-xl shadow-md">Salvar Manutenção</button>
         </div>
       </form>
     </div>
@@ -336,7 +344,7 @@
     <div class="bg-white rounded-3xl p-5 max-w-xl w-full space-y-4">
       <div class="flex justify-between items-center border-b pb-2"><h3 id="foto-viewer-titulo" class="text-xs font-bold">Foto</h3><button onclick="fecharFotoViewer()" class="text-stone-400 p-1"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <div class="flex justify-center bg-stone-100 rounded-2xl p-2"><img id="foto-viewer-img" src="" class="max-h-[55vh] object-contain rounded-xl" /></div>
-      <div class="flex justify-end"><a id="foto-viewer-download" href="" target="_blank" class="px-4 py-2 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Baixar Arquivo</a></div>
+      <div class="flex justify-end"><a id="foto-viewer-download" href="" target="_blank" class="px-4 py-2 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Baixar Arquivo</a></div>
     </div>
   </div>
 
@@ -357,6 +365,7 @@
     let veiculosCache = [], manutencoesCache = [], documentosCache = [];
     window.anexosMemoria = {};
     let arquivosSelecionadosManut = [];
+    let anexosExistentesManut = [];
 
     function normalizarPlaca(t) { return (t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
     function extrairNumeroPuro(str) { if (!str) return 0; return parseFloat(String(str).replace(/[^0-9]/g, '')) || 0; }
@@ -466,7 +475,7 @@
     function novaConversaNoApp() {
       document.getElementById('feed-chat-app').innerHTML = `
         <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-          👋 Nova conversa iniciada! Digite a placa para atualizar o caminhão (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B50 11008km 1000h</code>)!
+          👋 Nova conversa iniciada! Digite a placa para atualizar o caminhão (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#2457C5]">SYW-9B50 11008km 1000h</code>)!
         </div>
       `;
       trocarAbaMobile('assistente');
@@ -500,7 +509,7 @@
       const isUser = autor === 'user';
       feed.innerHTML += `
         <div class="flex ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in">
-          <div class="${isUser ? 'bg-[#1C1E1D] text-white' : 'bg-white border border-stone-200 text-stone-900'} p-3.5 rounded-2xl max-w-[88%] text-xs leading-relaxed shadow-2xs">
+          <div class="${isUser ? 'bg-[#173B7A] text-white' : 'bg-white border border-stone-200 text-stone-900'} p-3.5 rounded-2xl max-w-[88%] text-xs leading-relaxed shadow-2xs">
             ${texto.replace(/\n/g, '<br/>')}
           </div>
         </div>
@@ -632,12 +641,46 @@
       return { kmAtual, kmProx, horasAtual, horasProx, anexos };
     }
 
+    function lerObservacoesManutencao(m) {
+      try { return JSON.parse(m.observacoes || '{}'); } catch(e) { return {}; }
+    }
+
+    function obterTituloManutencao(m) {
+      const meta = lerObservacoesManutencao(m);
+      if (meta.titulo) return meta.titulo;
+      const texto = m.descricao_servico || '';
+      const legado = texto.match(/^\[(?:PREVENTIVA|CORRETIVA)\s*\|\s*([^\]]+)\]/i);
+      return legado ? legado[1].trim() : 'Manutenção';
+    }
+
+    function obterDescricaoManutencao(m) {
+      return (m.descricao_servico || '').replace(/^\[(?:PREVENTIVA|CORRETIVA)\s*\|\s*[^\]]+\]\s*/i, '').trim();
+    }
+
+    function obterStatusPrazo(m) {
+      if (!m.proxima_data) return null;
+      const dias = calcularDiasRestantes(m.proxima_data);
+      if (dias < 0) return { dias, classe: 'prazo-vermelho', texto: `Atrasada há ${Math.abs(dias)} dias` };
+      if (dias === 0) return { dias, classe: 'prazo-vermelho', texto: 'Vence hoje' };
+      const meta = lerObservacoesManutencao(m);
+      let totalDias = 0;
+      if (meta.intervalo_meses && m.data_manutencao) {
+        const limite = adicionarMesesData(m.data_manutencao, parseInt(meta.intervalo_meses, 10));
+        totalDias = Math.max(1, Math.round((new Date(limite + 'T12:00:00') - new Date(m.data_manutencao + 'T12:00:00')) / 86400000));
+      }
+      if (!totalDias && m.data_manutencao) totalDias = Math.max(1, Math.round((new Date(m.proxima_data + 'T12:00:00') - new Date(m.data_manutencao + 'T12:00:00')) / 86400000));
+      const proporcao = totalDias ? dias / totalDias : (dias > 30 ? 1 : dias / 30);
+      if (proporcao > 0.5) return { dias, classe: 'prazo-verde', texto: `Faltam ${dias} dias` };
+      if (proporcao > 0.2) return { dias, classe: 'prazo-laranja', texto: `Faltam ${dias} dias` };
+      return { dias, classe: 'prazo-vermelho', texto: `Faltam ${dias} dias` };
+    }
+
     function setFiltroTipoManut(tipo) {
       filtroTipoManutencaoAtual = tipo;
       ['todas', 'preventiva', 'corretiva'].forEach(t => {
         const btn = document.getElementById(`filtro-btn-${t === 'todas' ? 'todas' : t + 's'}`);
         if (!btn) return;
-        btn.className = t === tipo ? "px-5 py-2 rounded-full text-xs font-bold transition bg-[#0F172A] text-white shadow-xs" : "px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200";
+        btn.className = t === tipo ? "px-5 py-2 rounded-full text-xs font-bold transition bg-[#2457C5] text-white shadow-xs" : "px-5 py-2 rounded-full text-xs font-bold transition bg-[#F1F3F5] text-slate-600 hover:bg-slate-200";
       });
       renderizarManutencoes();
     }
@@ -651,12 +694,13 @@
 
       const filtradas = manutencoesCache.filter(m => {
         const desc = (m.descricao_servico || '').toLowerCase();
+        const titulo = obterTituloManutencao(m).toLowerCase();
         if (filtroTipoManutencaoAtual === 'preventiva' && !desc.includes('[preventiva')) return false;
         if (filtroTipoManutencaoAtual === 'corretiva' && !desc.includes('[corretiva')) return false;
         if (busca) {
           const n = (m.veiculos?.nome || '').toLowerCase();
           const p = (m.veiculos?.placa || '').toLowerCase();
-          if (!n.includes(busca) && !p.includes(busca) && !desc.includes(busca)) return false;
+          if (!n.includes(busca) && !p.includes(busca) && !desc.includes(busca) && !titulo.includes(busca)) return false;
         }
         return true;
       });
@@ -677,16 +721,19 @@
         if (horasProx > 0) textoProxKmHoras += (textoProxKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
         if (!textoProxKmHoras) textoProxKmHoras = '—';
 
-        const diasTempo = m.proxima_data ? calcularDiasRestantes(m.proxima_data) : null;
-        const textoTempo = diasTempo === null ? '' : diasTempo > 0 ? ` • Faltam ${diasTempo} dias` : diasTempo === 0 ? ' • Vence hoje' : ` • Atrasada há ${Math.abs(diasTempo)} dias`;
+        const statusPrazo = obterStatusPrazo(m);
+        const diasTempo = statusPrazo ? statusPrazo.dias : null;
+        const textoTempo = statusPrazo ? statusPrazo.texto : '';
+        const tituloManutencao = obterTituloManutencao(m);
+        const descricaoManutencao = obterDescricaoManutencao(m);
         const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
 
         return `
-          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 space-y-4 shadow-sm hover:border-slate-400 transition">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-none hover:border-blue-200 transition">
             <div class="flex justify-between items-start">
               <div>
                 <span class="text-xs font-bold text-slate-500 uppercase">${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})</span>
-                <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${m.descricao_servico}</h3>
+                <h3 class="text-base font-bold text-slate-900 mt-0.5">${tituloManutencao}</h3>${descricaoManutencao ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${descricaoManutencao}</p>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button onclick="editarManutencao('${m.id}')" title="Editar" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
@@ -705,7 +752,7 @@
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span>${m.proxima_data ? `<span class="block text-[10px] font-bold ${diasTempo < 0 ? 'text-red-600' : diasTempo <= 15 ? 'text-amber-600' : 'text-emerald-700'}">${formatarDataBRLocal(m.proxima_data)}${textoTempo}</span>` : ''}</div>
+                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span>${m.proxima_data ? `<span class="block text-[10px] text-slate-500 mt-0.5">${formatarDataBRLocal(m.proxima_data)}</span><span class="prazo-status ${statusPrazo.classe} mt-1">${textoTempo}</span>` : ''}</div>
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="dollar-sign" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
@@ -718,7 +765,7 @@
               <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-xl flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> PDF e fotos</span>
             </div>
 
-            <button onclick="abrirDetalhesManutencao('${m.id}')" class="w-full py-3.5 px-4 bg-[#0F172A] hover:bg-black text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition">
+            <button onclick="abrirDetalhesManutencao('${m.id}')" class="w-full py-3 px-4 bg-[#2457C5] hover:bg-[#1D46A3] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 active:scale-[0.99] transition">
               <i data-lucide="folder" class="w-4 h-4"></i><span>Acessar manutenção</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
           </div>
@@ -733,8 +780,8 @@
       const { kmAtual, kmProx, horasAtual, horasProx, anexos } = extrairMetadados(m);
 
       document.getElementById('det-veiculo-badge').innerText = `${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})`;
-      document.getElementById('det-titulo').innerText = m.descricao_servico;
-      document.getElementById('det-descricao').innerText = m.descricao_servico;
+      document.getElementById('det-titulo').innerText = obterTituloManutencao(m);
+      document.getElementById('det-descricao').innerText = obterDescricaoManutencao(m) || 'Sem descrição adicional.';
       document.getElementById('det-data').innerText = formatarDataBR(m.data_manutencao);
       document.getElementById('det-valor').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
       document.getElementById('det-km').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(kmAtual)} km | Próx: ${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
@@ -753,9 +800,9 @@
         divGaleria.innerHTML = `
           <div class="space-y-2">
             ${anexos.filter(a => a.tipo === 'pdf').map(a => `
-              <div class="flex items-center justify-between p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs font-bold text-red-700">
-                <span class="truncate max-w-[200px]">📄 ${a.nome || 'PDF'}</span>
-                <a href="${a.url}" target="_blank" class="px-3 py-1 bg-red-600 text-white rounded-lg">Abrir</a>
+              <div class="space-y-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                <div class="flex items-center justify-between gap-2 font-bold text-slate-700"><span class="truncate">📄 ${a.nome || 'PDF'}</span><a href="${a.url}" target="_blank" class="px-3 py-1 bg-[#2457C5] text-white rounded-lg shrink-0">Abrir</a></div>
+                <iframe src="${a.url}#toolbar=0" title="Pré-visualização PDF" class="w-full h-56 rounded-lg border bg-white"></iframe>
               </div>
             `).join('')}
             ${anexos.some(a => a.tipo === 'image') ? `
@@ -786,12 +833,15 @@
       document.getElementById('m-edit-id').value = "";
       document.getElementById('modal-manut-titulo').innerText = "Registrar Manutenção";
       document.getElementById('form-manutencao-custom').reset();
+      document.getElementById('m-titulo').value = '';
       document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
       document.getElementById('m-intervalo-meses').value = '';
       calcularPrevisaoTempo();
       setTipoManutencao('preventiva');
       arquivosSelecionadosManut = [];
+      anexosExistentesManut = [];
       renderizarPreviews();
+      renderizarAnexosExistentes();
 
       const sel = document.getElementById('m-veic');
       sel.innerHTML = veiculosCache.map(v => `<option value="${v.id}" data-atual="${v.km_horimetro_atual || 0}">${v.nome} (${v.placa || 'S/P'})</option>`).join('');
@@ -876,7 +926,11 @@
         return;
       }
       const dias = calcularDiasRestantes(previsao);
-      document.getElementById('m-contagem-tempo').innerText = dias > 0 ? `Faltam ${dias} dias para a próxima manutenção.` : dias === 0 ? 'A manutenção vence hoje.' : `Manutenção atrasada há ${Math.abs(dias)} dias.`;
+      const statusEdicao = obterStatusPrazo({ data_manutencao: base, proxima_data: previsao, observacoes: JSON.stringify({ intervalo_meses: meses }) });
+      const statusClasse = statusEdicao.classe === 'prazo-verde' ? 'text-emerald-700' : statusEdicao.classe === 'prazo-laranja' ? 'text-orange-600' : 'text-red-600';
+      const contagem = document.getElementById('m-contagem-tempo');
+      contagem.className = `text-[11px] font-bold ${statusClasse}`;
+      contagem.innerText = dias > 0 ? `Faltam ${dias} dias para a próxima manutenção.` : dias === 0 ? 'A manutenção vence hoje.' : `Manutenção atrasada há ${Math.abs(dias)} dias.`;
     }
 
     function limparFormularioManutencao() {
@@ -900,16 +954,31 @@
       renderizarPreviews();
     }
 
+    function removerAnexoExistente(idx) {
+      anexosExistentesManut.splice(idx, 1);
+      renderizarAnexosExistentes();
+    }
+
+    function renderizarAnexosExistentes() {
+      const c = document.getElementById('container-anexos-existentes');
+      if (!c) return;
+      c.innerHTML = anexosExistentesManut.map((a, i) => {
+        const preview = a.tipo === 'pdf'
+          ? `<a href="${a.url}" target="_blank" class="h-16 w-full rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold">Visualizar PDF</a>`
+          : `<img src="${a.url}" class="h-16 w-full object-cover rounded-lg" alt="Anexo salvo">`;
+        return `<div class="relative bg-white border border-slate-200 p-1.5 rounded-xl text-xs w-24 space-y-1">${preview}<span class="block truncate">${a.nome || 'Anexo salvo'}</span><button type="button" onclick="removerAnexoExistente(${i})" class="absolute top-1 right-1 bg-white/90 rounded-full w-5 h-5 text-red-600 font-bold">✕</button></div>`;
+      }).join('');
+    }
+
     function renderizarPreviews() {
       const c = document.getElementById('container-previews');
       if (arquivosSelecionadosManut.length === 0) { c.classList.add('hidden'); c.innerHTML = ''; return; }
       c.classList.remove('hidden');
-      c.innerHTML = arquivosSelecionadosManut.map((f, i) => `
-        <div class="relative bg-white border p-1.5 rounded-xl text-xs flex items-center gap-1">
-          <span class="truncate max-w-[90px]">${f.name}</span>
-          <button type="button" onclick="removerArquivo(${i})" class="text-red-500 font-bold ml-1">✕</button>
-        </div>
-      `).join('');
+      c.innerHTML = arquivosSelecionadosManut.map((f, i) => {
+        const pdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+        const preview = pdf ? '<div class="h-16 w-full rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold">PDF</div>' : `<img src="${URL.createObjectURL(f)}" class="h-16 w-full object-cover rounded-lg" alt="Prévia do anexo">`;
+        return `<div class="relative bg-white border border-slate-200 p-1.5 rounded-xl text-xs w-24 space-y-1">${preview}<span class="block truncate">${f.name}</span><button type="button" onclick="removerArquivo(${i})" class="absolute top-1 right-1 bg-white/90 rounded-full w-5 h-5 text-red-600 font-bold">✕</button></div>`;
+      }).join('');
     }
 
     async function salvarManutencaoCompleta(e) {
@@ -921,6 +990,7 @@
       const veiculoId = document.getElementById('m-veic').value;
       const tipo = document.getElementById('m-tipo').value;
       const cat = document.getElementById('m-categoria').value;
+      const tituloManutencao = document.getElementById('m-titulo').value.trim();
       const descLimpa = document.getElementById('m-desc').value.trim();
       const descFinal = `[${tipo.toUpperCase()} | ${cat.toUpperCase()}] ${descLimpa}`;
 
@@ -931,11 +1001,7 @@
       const intervaloMeses = parseInt(document.getElementById('m-intervalo-meses').value || 0, 10);
       const dataProximaManutencao = adicionarMesesData(document.getElementById('m-data').value, intervaloMeses);
 
-      let anexos = [];
-      if (editId) {
-        const mAntiga = manutencoesCache.find(x => x.id === editId);
-        if (mAntiga) anexos = extrairMetadados(mAntiga).anexos;
-      }
+      let anexos = editId ? [...anexosExistentesManut] : [];
 
       for (let i = 0; i < arquivosSelecionadosManut.length; i++) {
         const f = arquivosSelecionadosManut[i];
@@ -948,7 +1014,7 @@
         }
       }
 
-      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx, intervalo_meses: intervaloMeses });
+      const observacoesJSON = JSON.stringify({ ...lerObservacoesManutencao(editId ? (manutencoesCache.find(x => x.id === editId) || {}) : {}), titulo: tituloManutencao, km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx, intervalo_meses: intervaloMeses });
 
       const payload = {
         ambiente: ambienteAtual,
@@ -980,8 +1046,11 @@
       const m = manutencoesCache.find(x => x.id === id);
       if (!m) return;
       abrirModalManutencao();
+      anexosExistentesManut = extrairMetadados(m).anexos.map(a => ({ ...a }));
+      renderizarAnexosExistentes();
       document.getElementById('modal-manut-titulo').innerText = "Editar Manutenção";
       document.getElementById('m-edit-id').value = m.id;
+      document.getElementById('m-titulo').value = obterTituloManutencao(m);
       document.getElementById('m-veic').value = m.veiculo_id || '';
 
       const { kmAtual, kmProx, horasAtual, horasProx } = extrairMetadados(m);
@@ -999,9 +1068,14 @@
       document.getElementById('m-intervalo-meses').value = intervaloMeses || '';
 
       let desc = m.descricao_servico || '';
-      if (desc.includes('[PREVENTIVA')) setTipoManutencao('preventiva');
-      else if (desc.includes('[CORRETIVA')) setTipoManutencao('corretiva');
-      document.getElementById('m-desc').value = desc.replace(/\[[^\]]+\]/g, '').trim();
+      const prefixo = desc.match(/^\[(PREVENTIVA|CORRETIVA)\s*\|\s*([^\]]+)\]/i);
+      if (prefixo) {
+        setTipoManutencao(prefixo[1].toLowerCase());
+        const categoriaSalva = prefixo[2].toLowerCase();
+        const opCategoria = [...document.getElementById('m-categoria').options].find(o => o.value.toLowerCase() === categoriaSalva);
+        if (opCategoria) document.getElementById('m-categoria').value = opCategoria.value;
+      }
+      document.getElementById('m-desc').value = obterDescricaoManutencao(m);
 
       document.getElementById('m-data').value = m.data_manutencao || '';
       calcularPrevisaoTempo();
@@ -1031,7 +1105,7 @@
             <div><label class="text-[11px] font-semibold">Placa</label><input id="v-placa" class="input-padrao" placeholder="ABC-1234"></div>
           </div>
           <div><label class="text-[11px] font-semibold">KM / Horímetro Inicial</label><input id="v-km" type="number" step="0.1" class="input-padrao" placeholder="0"></div>
-          <button type="button" onclick="salvarVeiculo()" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Salvar Veículo</button>
+          <button type="button" onclick="salvarVeiculo()" class="w-full py-2.5 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Salvar Veículo</button>
         </div>
       `;
       abrirModal();
@@ -1051,14 +1125,14 @@
     }
 
     function renderizarDocumentos() {
-      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
-      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
+      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
+      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
 
       let docs = placaFiltroAtual === 'todos' ? documentosCache : documentosCache.filter(d => d.veiculo_id === placaFiltroAtual);
       document.getElementById('grade-documentos').innerHTML = docs.map(d => `
         <div class="p-4 bg-white border border-stone-200 rounded-2xl flex justify-between items-center text-xs shadow-2xs">
           <div><div class="font-bold">${d.titulo}</div><div class="text-[10px] text-stone-400">${d.categoria} • ${d.veiculos?.placa || 'Geral'}</div></div>
-          <a href="${d.arquivo_url}" target="_blank" class="text-[#E06A3B] font-bold">Baixar</a>
+          <a href="${d.arquivo_url}" target="_blank" class="text-[#2457C5] font-bold">Baixar</a>
         </div>
       `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum documento.</div>';
       lucide.createIcons();
@@ -1073,7 +1147,7 @@
           <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="CRLV 2026..."></div>
           <div><label class="text-[11px] font-semibold">Veículo</label><select id="d-veic" class="input-padrao">${opts}</select></div>
           <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs"></div>
-          <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
+          <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
         </div>
       `;
       abrirModal();
