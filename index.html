@@ -297,8 +297,16 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label><input type="date" id="m-data" required class="input-padrao"></div>
+          <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label><input type="date" id="m-data" required oninput="calcularPrevisaoTempo()" class="input-padrao"></div>
           <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Valor Total (R$)</label><input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00"></div>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+          <label class="text-[11px] font-bold block text-slate-700">📅 PRAZO PARA A PRÓXIMA MANUTENÇÃO</label>
+          <div class="grid grid-cols-2 gap-2 items-center">
+            <div><input type="number" min="1" step="1" id="m-intervalo-meses" oninput="calcularPrevisaoTempo()" class="input-padrao text-xs font-bold" placeholder="Ex.: 6"><span class="text-[10px] text-slate-500">Intervalo em meses</span></div>
+            <div class="text-right"><span class="text-[10px] text-slate-500 block">Previsão</span><span id="m-previsao-tempo" class="text-xs font-extrabold text-amber-700">Informe os meses</span></div>
+          </div>
+          <div id="m-contagem-tempo" class="text-[11px] font-bold text-slate-600">A contagem de dias será atualizada automaticamente conforme a data.</div>
         </div>
 
         <div><label class="text-[11px] font-bold block mb-1">Oficina</label><input type="text" id="m-ofic" class="input-padrao" placeholder="Nome da oficina ou mecânico"></div>
@@ -439,7 +447,7 @@
       let atrasadas = 0, proximas = 0, hoje = new Date();
       manutencoesCache.forEach(m => {
         if (m.proxima_data) {
-          const dif = Math.ceil((new Date(m.proxima_data) - hoje) / 86400000);
+          const dif = calcularDiasRestantes(m.proxima_data);
           if (dif < 0) atrasadas++; else if (dif <= 15) proximas++;
         }
       });
@@ -665,6 +673,8 @@
         if (horasProx > 0) textoProxKmHoras += (textoProxKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
         if (!textoProxKmHoras) textoProxKmHoras = '—';
 
+        const diasTempo = m.proxima_data ? calcularDiasRestantes(m.proxima_data) : null;
+        const textoTempo = diasTempo === null ? '' : diasTempo > 0 ? ` • Faltam ${diasTempo} dias` : diasTempo === 0 ? ' • Vence hoje' : ` • Atrasada há ${Math.abs(diasTempo)} dias`;
         const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
 
         return `
@@ -691,7 +701,7 @@
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span></div>
+                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span>${m.proxima_data ? `<span class="block text-[10px] font-bold ${diasTempo < 0 ? 'text-red-600' : diasTempo <= 15 ? 'text-amber-600' : 'text-emerald-700'}">${formatarDataBRLocal(m.proxima_data)}${textoTempo}</span>` : ''}</div>
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="dollar-sign" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
@@ -725,6 +735,9 @@
       document.getElementById('det-valor').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
       document.getElementById('det-km').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(kmAtual)} km | Próx: ${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
       document.getElementById('det-horas').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(horasAtual)} h | Próx: ${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
+      const diasParaManutencao = m.proxima_data ? calcularDiasRestantes(m.proxima_data) : null;
+      const detPrazo = document.getElementById('det-data');
+      if (m.proxima_data) detPrazo.innerText += ` | Próxima: ${formatarDataBRLocal(m.proxima_data)} (${diasParaManutencao > 0 ? `faltam ${diasParaManutencao} dias` : diasParaManutencao === 0 ? 'vence hoje' : `atrasada há ${Math.abs(diasParaManutencao)} dias`})`;
       document.getElementById('det-oficina').innerText = m.oficina_fornecedor || 'Não informada';
 
       document.getElementById('det-btn-editar').onclick = () => { fecharDetalhesManutencao(); editarManutencao(m.id); };
@@ -770,6 +783,8 @@
       document.getElementById('modal-manut-titulo').innerText = "Registrar Manutenção";
       document.getElementById('form-manutencao-custom').reset();
       document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('m-intervalo-meses').value = '';
+      calcularPrevisaoTempo();
       setTipoManutencao('preventiva');
       arquivosSelecionadosManut = [];
       renderizarPreviews();
@@ -820,9 +835,51 @@
       document.getElementById('badge-restante-horas').innerText = `${new Intl.NumberFormat('pt-BR').format(rh)} horas restantes`;
     }
 
+    function adicionarMesesData(dataBase, meses) {
+      if (!dataBase || !meses || meses <= 0) return '';
+      const [ano, mes, dia] = dataBase.split('-').map(Number);
+      const data = new Date(ano, mes - 1, dia);
+      const diaOriginal = data.getDate();
+      data.setDate(1);
+      data.setMonth(data.getMonth() + meses);
+      const ultimoDia = new Date(data.getFullYear(), data.getMonth() + 1, 0).getDate();
+      data.setDate(Math.min(diaOriginal, ultimoDia));
+      return `${data.getFullYear()}-${String(data.getMonth()+1).padStart(2,'0')}-${String(data.getDate()).padStart(2,'0')}`;
+    }
+
+    function calcularDiasRestantes(dataAlvo) {
+      if (!dataAlvo) return null;
+      const [ano, mes, dia] = dataAlvo.split('-').map(Number);
+      const alvo = Date.UTC(ano, mes - 1, dia);
+      const agora = new Date();
+      const hoje = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
+      return Math.ceil((alvo - hoje) / 86400000);
+    }
+
+    function formatarDataBRLocal(data) {
+      if (!data) return '—';
+      const [ano, mes, dia] = data.split('-');
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function calcularPrevisaoTempo() {
+      const meses = parseInt(document.getElementById('m-intervalo-meses').value || 0, 10);
+      const base = document.getElementById('m-data').value;
+      const previsao = adicionarMesesData(base, meses);
+      document.getElementById('m-previsao-tempo').innerText = previsao ? formatarDataBRLocal(previsao) : 'Informe os meses';
+      if (!previsao) {
+        document.getElementById('m-contagem-tempo').innerText = 'A contagem de dias será atualizada automaticamente conforme a data.';
+        return;
+      }
+      const dias = calcularDiasRestantes(previsao);
+      document.getElementById('m-contagem-tempo').innerText = dias > 0 ? `Faltam ${dias} dias para a próxima manutenção.` : dias === 0 ? 'A manutenção vence hoje.' : `Manutenção atrasada há ${Math.abs(dias)} dias.`;
+    }
+
     function limparFormularioManutencao() {
       document.getElementById('form-manutencao-custom').reset();
       document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('m-intervalo-meses').value = '';
+      calcularPrevisaoTempo();
       setTipoManutencao('preventiva');
       arquivosSelecionadosManut = [];
       renderizarPreviews();
@@ -867,6 +924,8 @@
       const kmProx = parseFloat(document.getElementById('m-km-prox').value || 0);
       const horasAtual = parseFloat(document.getElementById('m-horas-atual').value || 0);
       const horasProx = parseFloat(document.getElementById('m-horas-prox').value || 0);
+      const intervaloMeses = parseInt(document.getElementById('m-intervalo-meses').value || 0, 10);
+      const dataProximaManutencao = adicionarMesesData(document.getElementById('m-data').value, intervaloMeses);
 
       let anexos = [];
       if (editId) {
@@ -885,13 +944,14 @@
         }
       }
 
-      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx });
+      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx, intervalo_meses: intervaloMeses });
 
       const payload = {
         ambiente: ambienteAtual,
         veiculo_id: veiculoId,
         descricao_servico: descFinal,
         data_manutencao: document.getElementById('m-data').value,
+        proxima_data: dataProximaManutencao || null,
         km_horimetro: kmAtual > 0 ? kmAtual : horasAtual,
         proximo_km_horimetro: kmProx > 0 ? kmProx : horasProx,
         valor: parseFloat(document.getElementById('m-val').value || 0),
@@ -925,6 +985,14 @@
       document.getElementById('m-km-prox').value = kmProx;
       document.getElementById('m-horas-atual').value = horasAtual;
       document.getElementById('m-horas-prox').value = horasProx;
+      let intervaloMeses = 0;
+      try { intervaloMeses = parseInt(JSON.parse(m.observacoes || '{}').intervalo_meses || 0, 10); } catch(e) {}
+      if (!intervaloMeses && m.proxima_data && m.data_manutencao) {
+        const inicio = new Date(m.data_manutencao + 'T12:00:00');
+        const fim = new Date(m.proxima_data + 'T12:00:00');
+        intervaloMeses = Math.max(0, (fim.getFullYear() - inicio.getFullYear()) * 12 + fim.getMonth() - inicio.getMonth());
+      }
+      document.getElementById('m-intervalo-meses').value = intervaloMeses || '';
 
       let desc = m.descricao_servico || '';
       if (desc.includes('[PREVENTIVA')) setTipoManutencao('preventiva');
@@ -932,6 +1000,7 @@
       document.getElementById('m-desc').value = desc.replace(/\[[^\]]+\]/g, '').trim();
 
       document.getElementById('m-data').value = m.data_manutencao || '';
+      calcularPrevisaoTempo();
       document.getElementById('m-val').value = m.valor || 0;
       document.getElementById('m-ofic').value = m.oficina_fornecedor || '';
       calcularRestanteTudo();
