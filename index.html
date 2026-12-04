@@ -32,7 +32,7 @@
   </div>
 
   <!-- BARRA MOBILE -->
-  <div class="md:hidden bg-[#1C1E1D] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800">
+  <div class="md:hidden bg-[#1C1E1D] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-stone-800 shadow-sm">
     <div class="flex items-center gap-2.5">
       <button onclick="abrirBarraLateral()" class="p-1.5 rounded-xl bg-stone-800 text-stone-200"><i data-lucide="menu" class="w-5 h-5"></i></button>
       <div class="w-7 h-7 rounded-lg bg-[#E06A3B] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
@@ -94,9 +94,9 @@
       <button onclick="selecionarAmbiente('pessoa_fisica')" class="w-full text-left px-3.5 py-2 hover:bg-stone-50 font-semibold flex items-center justify-between border-t border-stone-100"><span>Pessoa Física</span><span class="text-[9px] bg-stone-100 px-1 rounded">Pessoal</span></button>
     </div>
 
-    <div class="flex-1 p-4 sm:p-6 md:p-12 max-w-5xl w-full mx-auto space-y-6">
+    <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto space-y-6">
 
-      <!-- ================= ABA 1: ASSISTENTE (COM CHAT VISÍVEL E INTELIGENTE) ================= -->
+      <!-- ABA 1: ASSISTENTE (COM CHAT DIRETO NA TELA) -->
       <section id="aba-assistente" class="space-y-6">
         <div class="space-y-3 pt-1">
           <div class="w-11 h-11 rounded-2xl bg-stone-100 flex items-center justify-center border border-stone-200 shadow-2xs"><i data-lucide="sparkles" class="w-5 h-5 text-stone-700"></i></div>
@@ -105,7 +105,6 @@
           <p class="text-xs text-stone-500 max-w-md">Frota, manutenções técnicas e documentos organizados por equipamento.</p>
         </div>
 
-        <!-- 3 CARDS RÁPIDOS -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <button onclick="trocarAba('manutencoes')" class="p-5 bg-white border border-stone-200 rounded-2xl text-left hover:border-stone-400 transition shadow-2xs group">
             <div class="flex items-start justify-between">
@@ -127,7 +126,7 @@
           </button>
         </div>
 
-        <!-- ================= CHAT DO ASSISTENTE ER ================= -->
+        <!-- CHAT DIRETO NA TELA DO APP -->
         <div class="bg-white border-2 border-stone-300 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
           <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
             <div class="flex items-center gap-2">
@@ -138,22 +137,19 @@
             <span class="text-[10px] text-stone-400 font-mono">Pronto</span>
           </div>
 
-          <!-- MENSAGENS -->
           <div id="feed-chat-app" class="space-y-3 min-h-[60px] max-h-[300px] overflow-y-auto">
             <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa do caminhão para atualizar KM e horas (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">RVC-1H35 100000km 1000h</code>) ou me faça qualquer pergunta!
+              👋 Olá! Eu sou o seu <b>Assistente ER</b>. Digite a placa do caminhão para atualizar KM e horas (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B08 11008km</code>) ou registre um serviço (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono">Troca de óleo no Munk 850</code>)!
             </div>
           </div>
 
-          <!-- BARRA DE DIGITAÇÃO -->
           <form onsubmit="enviarMensagemNoChat(event)" class="relative flex items-center pt-1">
-            <input type="text" id="input-chat-texto" placeholder="Digite a placa (ex: SYW-9B08 11008km) ou pergunte algo..." class="w-full bg-stone-50 border-2 border-stone-300 focus:border-stone-900 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
+            <input type="text" id="input-chat-texto" placeholder="Digite a placa (ex: SYW-9B08 11008km) ou uma manutenção..." class="w-full bg-stone-50 border-2 border-stone-300 focus:border-stone-900 focus:bg-white rounded-2xl py-3 pl-3.5 pr-11 text-xs text-stone-900 outline-none transition" />
             <button type="submit" class="absolute right-1.5 p-2 rounded-xl bg-[#1C1E1D] hover:bg-black text-white active:scale-95 transition shadow-xs">
               <i data-lucide="arrow-up" class="w-4 h-4"></i>
             </button>
           </form>
         </div>
-
       </section>
 
       <!-- ABA 2: VISÃO GERAL -->
@@ -344,7 +340,6 @@
   <script>
     const SUPABASE_URL = "https://rlsjdmuufarfkjmyfanl.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_O2NXNhKiw5ism295beG6aA_-UNynzkG";
-    const GEMINI_API_KEY = "AQ.Ab8RN6IEM8FWHdNf3pZVCyD8tv6mE75Wfozl4SNc6St2ul3NSg";
 
     const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos', filtroTipoManutencaoAtual = 'todas';
@@ -447,11 +442,11 @@
       `).join('') || '<div class="py-4 text-center text-stone-400">Nenhuma manutenção recente.</div>';
     }
 
-    // ================= CHAT DIRETO NA TELA DO APP (COM CONSULTA DIRETA AO BANCO) =================
+    // ================= CHAT DIRETO NO APP QUE GRAVA EM MANUTENÇÕES =================
     function novaConversaNoApp() {
       document.getElementById('feed-chat-app').innerHTML = `
         <div class="p-3 bg-stone-50 border border-stone-100 rounded-2xl text-xs text-stone-600 leading-relaxed">
-          👋 Nova conversa iniciada! Como posso te ajudar na <b>ER Guindastes</b>?
+          👋 Nova conversa iniciada! Digite o KM de um caminhão (ex: <code class="bg-white px-1.5 py-0.5 rounded border font-mono font-bold text-[#E06A3B]">SYW-9B08 11008km</code>) ou mande uma manutenção!
         </div>
       `;
       trocarAbaMobile('assistente');
@@ -470,7 +465,7 @@
       const feed = document.getElementById('feed-chat-app');
       feed.innerHTML += `
         <div id="${loadingId}" class="flex items-center gap-2 p-3 bg-stone-100 rounded-2xl text-xs text-stone-500 w-fit">
-          <span class="inline-block animate-spin">↻</span> Processando com Assistente ER...
+          <span class="inline-block animate-spin">↻</span> Gravando no sistema...
         </div>
       `;
       feed.scrollTop = feed.scrollHeight;
@@ -493,16 +488,16 @@
       feed.scrollTop = feed.scrollHeight;
     }
 
+    // PROCESSAMENTO DO CHAT COM GRAVAÇÃO DIRETA EM VEÍCULOS E EM MANUTENÇÕES
     async function processarComandoApp(texto) {
       try {
         const textoLimpo = texto.trim();
         const textoUpper = textoLimpo.toUpperCase();
 
-        // 1. BUSCA DIRETA E AO VIVO DE TODAS AS PLACAS NO BANCO SUPABASE
+        // 1. Busca todas as placas diretamente no Supabase
         const { data: todosVeiculos } = await sbClient.from('veiculos').select('*');
         const listaVeics = todosVeiculos || veiculosCache;
 
-        // Procura se alguma placa cadastrada está dentro do texto digitado
         let veiculoAchado = null;
         for (const v of listaVeics) {
           if (v.placa && normalizarPlaca(textoUpper).includes(normalizarPlaca(v.placa))) {
@@ -511,7 +506,7 @@
           }
         }
 
-        // Se achou o veículo pela placa, extrai os números e atualiza
+        // Se encontrou a placa
         if (veiculoAchado) {
           const matchKm = textoLimpo.match(/(\d[\d\.\,]*)\s*(km|k|quilometros)/i);
           const matchHoras = textoLimpo.match(/(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)/i);
@@ -519,56 +514,84 @@
           const kmNovo = matchKm ? extrairNumeroPuro(matchKm[1]) : 0;
           const horasNovas = matchHoras ? extrairNumeroPuro(matchHoras[1]) : 0;
 
-          // Se passou número puro com km ou horas
-          if (kmNovo > 0 || horasNovas > 0) {
-            const payload = { updated_at: new Date().toISOString() };
-            if (kmNovo > 0) payload.km_horimetro_atual = kmNovo;
+          // Extrai valor em dinheiro se o usuário falou de valor (ex: "850 reais" ou "valor 850")
+          const matchValor = textoLimpo.match(/(r\$|\$|valor)\s*(\d[\d\.\,]*)/i) || textoLimpo.match(/(\d[\d\.\,]*)\s*(reais|conto)/i);
+          const valorInformado = matchValor ? extrairNumeroPuro(matchValor[2] || matchValor[1]) : 0;
+
+          if (kmNovo > 0 || horasNovas > 0 || valorInformado > 0) {
+            // A) Atualiza o Veículo
+            const payloadVeic = { updated_at: new Date().toISOString() };
+            if (kmNovo > 0) payloadVeic.km_horimetro_atual = kmNovo;
 
             let meta = {};
             if (veiculoAchado.observacoes) { try { meta = JSON.parse(veiculoAchado.observacoes); } catch(e) {} }
             if (kmNovo > 0) meta.km_atual = kmNovo;
             if (horasNovas > 0) meta.horas_atual = horasNovas;
-            payload.observacoes = JSON.stringify(meta);
+            payloadVeic.observacoes = JSON.stringify(meta);
 
-            await sbClient.from('veiculos').update(payload).eq('id', veiculoAchado.id);
-            carregarTudoDoBanco();
+            await sbClient.from('veiculos').update(payloadVeic).eq('id', veiculoAchado.id);
 
-            return `✅ <b>Atualizado com Sucesso!</b><br><br>` +
+            // B) GRAVA REGISTRO OFICIAL NA TABELA DE MANUTENÇÕES!
+            let descServico = textoLimpo.replace(/[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}/i, '').replace(/(\d[\d\.\,]*)\s*(km|h|horas|reais)/gi, '').trim();
+            if (!descServico || descServico.length < 3) {
+              descServico = `[HODÔMETRO] Apontamento de ${kmNovo > 0 ? kmNovo.toLocaleString('pt-BR') + ' km' : ''} ${horasNovas > 0 ? horasNovas.toLocaleString('pt-BR') + ' h' : ''}`.trim();
+            } else {
+              descServico = `[PREVENTIVA] ${descServico}`;
+            }
+
+            const kmFinal = kmNovo > 0 ? kmNovo : (veiculoAchado.km_horimetro_atual || 0);
+
+            await sbClient.from('manutencoes').insert({
+              user_id: usuarioAtual.id,
+              ambiente: veiculoAchado.ambiente || ambienteAtual,
+              veiculo_id: veiculoAchado.id,
+              descricao_servico: descServico,
+              data_manutencao: new Date().toISOString().slice(0, 10),
+              km_horimetro: kmFinal,
+              proximo_km_horimetro: kmFinal > 0 ? (kmFinal + 10000) : 0,
+              valor: valorInformado,
+              oficina_fornecedor: 'Registro Direto pelo Chat',
+              observacoes: JSON.stringify({
+                km_atual: kmFinal,
+                km_prox: kmFinal > 0 ? (kmFinal + 10000) : 0,
+                horas_atual: horasNovas,
+                horas_prox: horasNovas > 0 ? (horasNovas + 250) : 0
+              })
+            });
+
+            // Atualiza tudo na tela instantaneamente
+            await carregarTudoDoBanco();
+
+            return `✅ <b>Registrado com Sucesso na Frota e nas Manutenções!</b><br><br>` +
                    `🚛 <b>Veículo:</b> ${veiculoAchado.nome} (${veiculoAchado.placa})<br>` +
-                   (kmNovo > 0 ? `⏱️ <b>KM Atual:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
-                   (horasNovas > 0 ? `⏳ <b>Horímetro:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
-                   `🟢 <b>Banco de Dados:</b> Hodômetro atualizado e revisões recalculadas no sistema!`;
+                   (kmFinal > 0 ? `⏱️ <b>KM Registrado:</b> ${new Intl.NumberFormat('pt-BR').format(kmFinal)} km<br>` : '') +
+                   (horasNovas > 0 ? `⏳ <b>Horas Registradas:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
+                   (valorInformado > 0 ? `💰 <b>Valor:</b> ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valorInformado)}<br>` : '') +
+                   `🔧 <b>Serviço:</b> ${descServico}<br><br>` +
+                   `<i>Abra a aba <b>Manutenções & Histórico</b> para ver o cartão que acabou de ser criado!</i>`;
           }
         }
 
-        // Se tem formato de placa (ex: ABC-1234 ou ABC1D23) mas não está no banco
-        const regexPlacaGenerica = /[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}/i;
-        const placaDetectada = textoUpper.match(regexPlacaGenerica);
-        if (placaDetectada && !veiculoAchado) {
-          const placasExistentes = listaVeics.map(v => v.placa).filter(Boolean).join(', ');
-          return `⚠️ A placa <b>${placaDetectada[0]}</b> não foi encontrada no sistema.<br><br>Placas cadastradas atualmente: ${placasExistentes || 'Nenhuma placa cadastrada'}.<br>Cadastre o veículo na aba <b>Frota e equipamentos</b> primeiro!`;
+        // Se tem formato de placa mas não achou
+        const regexPlaca = /[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}/i;
+        const matchP = textoUpper.match(regexPlaca);
+        if (matchP && !veiculoAchado) {
+          const cadastradas = listaVeics.map(v => v.placa).filter(Boolean).join(', ');
+          return `⚠️ A placa <b>${matchP[0]}</b> não foi encontrada no banco.<br><br>Placas cadastradas: ${cadastradas || 'Nenhuma'}.<br>Cadastre o veículo na aba <b>Frota e equipamentos</b> primeiro!`;
         }
 
-        // 2. RESPOSTA INTELIGENTE DA IA GEMINI (COM A CHAVE OFICIAL)
-        const prompt = `Você é o ASSISTENTE ER da ER GUINDASTES.
-Mensagem do administrador: "${texto}".
-Responda de forma direta, inteligente, educada e executiva em português do Brasil (se for conta matemática, calcule; se for pergunta, responda claro).`;
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-
-        const json = await res.json();
-        if (json.error) {
-          return `⚠️ Erro do Google Gemini: ${json.error.message}`;
+        // Se for cálculo ou dúvida
+        if (textoLimpo.match(/\d+\s*[\+\-\*\/xX]\s*\d+/)) {
+          try {
+            const exp = textoLimpo.replace(/x/gi, '*').replace(/[^0-9\+\-\*\/\.]/g, '');
+            const calc = Function(`'use strict'; return (${exp})`)();
+            return `🔢 <b>Resultado da conta:</b> ${new Intl.NumberFormat('pt-BR').format(calc)}`;
+          } catch(e) {}
         }
 
-        return json.candidates?.[0]?.content?.parts?.[0]?.text || "Entendido! Como posso ajudar na frota da ER Guindastes?";
-
+        return `Entendido! Você pode mandar o KM do caminhão (ex: <b>SYW-9B08 11008km</b>) ou registrar um serviço de manutenção com valor e peças!`;
       } catch (err) {
-        return `Ocorreu uma falha ao processar: ${err.message || err}`;
+        return `Ocorreu um erro ao processar: ${err.message || err}`;
       }
     }
 
@@ -611,422 +634,3 @@ Responda de forma direta, inteligente, educada e executiva em português do Bras
     function filtrarManutencoes() { renderizarManutencoes(); }
 
     function renderizarManutencoes() {
-      const lista = document.getElementById('lista-manutencoes');
-      if (manutencoesCache.length === 0) { lista.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-stone-400 text-xs">Nenhuma manutenção registrada.</div>'; return; }
-      window.anexosMemoria = {};
-      const busca = (document.getElementById('busca-manutencao')?.value || '').toLowerCase().trim();
-
-      const filtradas = manutencoesCache.filter(m => {
-        const desc = (m.descricao_servico || '').toLowerCase();
-        if (filtroTipoManutencaoAtual === 'preventiva' && !desc.includes('[preventiva')) return false;
-        if (filtroTipoManutencaoAtual === 'corretiva' && !desc.includes('[corretiva')) return false;
-        if (busca) {
-          const n = (m.veiculos?.nome || '').toLowerCase();
-          const p = (m.veiculos?.placa || '').toLowerCase();
-          if (!n.includes(busca) && !p.includes(busca) && !desc.includes(busca)) return false;
-        }
-        return true;
-      });
-
-      if (filtradas.length === 0) { lista.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-stone-400 text-xs">Nenhuma manutenção encontrada.</div>'; return; }
-
-      lista.innerHTML = filtradas.map(m => {
-        const { kmAtual, kmProx, horasAtual, horasProx, anexos } = extrairMetadados(m);
-        window.anexosMemoria[m.id] = anexos;
-
-        let textoKmHoras = '';
-        if (kmAtual > 0) textoKmHoras += `${new Intl.NumberFormat('pt-BR').format(kmAtual)} km`;
-        if (horasAtual > 0) textoKmHoras += (textoKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasAtual)} h`;
-        if (!textoKmHoras) textoKmHoras = '0 km';
-
-        let textoProxKmHoras = '';
-        if (kmProx > 0) textoProxKmHoras += `${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
-        if (horasProx > 0) textoProxKmHoras += (textoProxKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
-        if (!textoProxKmHoras) textoProxKmHoras = '—';
-
-        const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
-
-        return `
-          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 space-y-4 shadow-sm hover:border-slate-400 transition">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-xs font-bold text-slate-500 uppercase">${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})</span>
-                <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${m.descricao_servico}</h3>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="editarManutencao('${m.id}')" title="Editar" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                <button onclick="excluirRegistro('manutencoes', '${m.id}')" title="Excluir" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs pt-1 border-t border-slate-100">
-              <div class="flex items-start gap-2.5">
-                <i data-lucide="calendar" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Data</span><span class="font-extrabold text-slate-900 text-xs">${m.data_manutencao || '—'}</span></div>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <i data-lucide="gauge" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">KM / Horas</span><span class="font-extrabold text-slate-900 text-xs">${textoKmHoras}</span></div>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span></div>
-              </div>
-              <div class="flex items-start gap-2.5">
-                <i data-lucide="dollar-sign" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Valor</span><span class="font-extrabold text-slate-900 text-xs">${valorFmt}</span></div>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <span class="text-slate-600 font-bold flex items-center gap-1.5"><i data-lucide="paperclip" class="w-4 h-4 text-slate-500"></i> ${anexos.length} anexos</span>
-              <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-xl flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> PDF e fotos</span>
-            </div>
-
-            <button onclick="abrirDetalhesManutencao('${m.id}')" class="w-full py-3.5 px-4 bg-[#0F172A] hover:bg-black text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition">
-              <i data-lucide="folder" class="w-4 h-4"></i><span>Acessar manutenção</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-      lucide.createIcons();
-    }
-
-    function abrirDetalhesManutencao(id) {
-      const m = manutencoesCache.find(x => x.id === id);
-      if (!m) return;
-      const { kmAtual, kmProx, horasAtual, horasProx, anexos } = extrairMetadados(m);
-
-      document.getElementById('det-veiculo-badge').innerText = `${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})`;
-      document.getElementById('det-titulo').innerText = m.descricao_servico;
-      document.getElementById('det-descricao').innerText = m.descricao_servico;
-      document.getElementById('det-data').innerText = m.data_manutencao || '—';
-      document.getElementById('det-valor').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
-      document.getElementById('det-km').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(kmAtual)} km | Próx: ${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
-      document.getElementById('det-horas').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(horasAtual)} h | Próx: ${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
-      document.getElementById('det-oficina').innerText = m.oficina_fornecedor || 'Não informada';
-
-      document.getElementById('det-btn-editar').onclick = () => { fecharDetalhesManutencao(); editarManutencao(m.id); };
-
-      const divGaleria = document.getElementById('det-anexos-galeria');
-      if (anexos.length === 0) {
-        divGaleria.innerHTML = '<div class="p-4 bg-slate-50 border rounded-2xl text-center text-slate-400 text-xs">Nenhum anexo salvo.</div>';
-      } else {
-        divGaleria.innerHTML = `
-          <div class="space-y-2">
-            ${anexos.filter(a => a.tipo === 'pdf').map(a => `
-              <div class="flex items-center justify-between p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs font-bold text-red-700">
-                <span class="truncate max-w-[200px]">📄 ${a.nome || 'PDF'}</span>
-                <a href="${a.url}" target="_blank" class="px-3 py-1 bg-red-600 text-white rounded-lg">Abrir</a>
-              </div>
-            `).join('')}
-            ${anexos.some(a => a.tipo === 'image') ? `
-              <div class="grid grid-cols-3 gap-2 pt-1">
-                ${anexos.filter(a => a.tipo === 'image').map(a => `
-                  <img src="${a.url}" onclick="abrirFotoViewer('${a.url}')" class="w-full h-20 object-cover rounded-xl border cursor-pointer hover:opacity-80" />
-                `).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      document.getElementById('modal-acessar-manutencao').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function fecharDetalhesManutencao() { document.getElementById('modal-acessar-manutencao').classList.add('hidden'); }
-
-    function abrirFotoViewer(url) {
-      document.getElementById('foto-viewer-img').src = url;
-      document.getElementById('foto-viewer-download').href = url;
-      document.getElementById('modal-foto-viewer').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function fecharFotoViewer() { document.getElementById('modal-foto-viewer').classList.add('hidden'); }
-
-    function abrirModalManutencao() {
-      document.getElementById('m-edit-id').value = "";
-      document.getElementById('modal-manut-titulo').innerText = "Registrar Manutenção";
-      document.getElementById('form-manutencao-custom').reset();
-      document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
-      setTipoManutencao('preventiva');
-      arquivosSelecionadosManut = [];
-      renderizarPreviews();
-
-      const sel = document.getElementById('m-veic');
-      sel.innerHTML = veiculosCache.map(v => `<option value="${v.id}" data-atual="${v.km_horimetro_atual || 0}">${v.nome} (${v.placa || 'S/P'})</option>`).join('');
-
-      aoTrocarVeiculoManutencao();
-      document.getElementById('modal-manutencao-custom').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function fecharModalManutencao() { document.getElementById('modal-manutencao-custom').classList.add('hidden'); }
-
-    function setTipoManutencao(t) {
-      document.getElementById('m-tipo').value = t;
-      const bp = document.getElementById('btn-tipo-prev'), bc = document.getElementById('btn-tipo-corr');
-      if (t === 'preventiva') {
-        bp.className = "py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white";
-        bc.className = "py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border";
-      } else {
-        bc.className = "py-2 px-2 rounded-xl text-xs font-bold bg-amber-600 text-white";
-        bp.className = "py-2 px-2 rounded-xl text-xs font-bold bg-white text-slate-600 border";
-      }
-    }
-
-    function aoTrocarVeiculoManutencao() {
-      const sel = document.getElementById('m-veic');
-      const opt = sel.options[sel.selectedIndex];
-      const val = parseFloat(opt?.getAttribute('data-atual') || 0);
-
-      document.getElementById('m-km-atual').value = val;
-      document.getElementById('m-km-prox').value = val + 10000;
-      document.getElementById('m-horas-atual').value = val > 0 ? Math.floor(val / 25) : 0;
-      document.getElementById('m-horas-prox').value = (parseFloat(document.getElementById('m-horas-atual').value) || 0) + 250;
-      calcularRestanteTudo();
-    }
-
-    function calcularRestanteTudo() {
-      const ka = parseFloat(document.getElementById('m-km-atual').value || 0);
-      const kp = parseFloat(document.getElementById('m-km-prox').value || 0);
-      const ha = parseFloat(document.getElementById('m-horas-atual').value || 0);
-      const hp = parseFloat(document.getElementById('m-horas-prox').value || 0);
-
-      const rk = kp - ka;
-      const rh = hp - ha;
-
-      document.getElementById('badge-restante-km').innerText = `${new Intl.NumberFormat('pt-BR').format(rk)} km restantes`;
-      document.getElementById('badge-restante-horas').innerText = `${new Intl.NumberFormat('pt-BR').format(rh)} horas restantes`;
-    }
-
-    function limparFormularioManutencao() {
-      document.getElementById('form-manutencao-custom').reset();
-      document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
-      setTipoManutencao('preventiva');
-      arquivosSelecionadosManut = [];
-      renderizarPreviews();
-      aoTrocarVeiculoManutencao();
-    }
-
-    function aoSelecionarArquivos(e) {
-      arquivosSelecionadosManut = [...arquivosSelecionadosManut, ...Array.from(e.target.files)];
-      renderizarPreviews();
-    }
-
-    function removerArquivo(idx) {
-      arquivosSelecionadosManut.splice(idx, 1);
-      renderizarPreviews();
-    }
-
-    function renderizarPreviews() {
-      const c = document.getElementById('container-previews');
-      if (arquivosSelecionadosManut.length === 0) { c.classList.add('hidden'); c.innerHTML = ''; return; }
-      c.classList.remove('hidden');
-      c.innerHTML = arquivosSelecionadosManut.map((f, i) => `
-        <div class="relative bg-white border p-1.5 rounded-xl text-xs flex items-center gap-1">
-          <span class="truncate max-w-[90px]">${f.name}</span>
-          <button type="button" onclick="removerArquivo(${i})" class="text-red-500 font-bold ml-1">✕</button>
-        </div>
-      `).join('');
-    }
-
-    async function salvarManutencaoCompleta(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-salvar-custom');
-      btn.innerText = "Salvando..."; btn.disabled = true;
-
-      const editId = document.getElementById('m-edit-id').value;
-      const veiculoId = document.getElementById('m-veic').value;
-      const tipo = document.getElementById('m-tipo').value;
-      const cat = document.getElementById('m-categoria').value;
-      const descLimpa = document.getElementById('m-desc').value.trim();
-      const descFinal = `[${tipo.toUpperCase()} | ${cat.toUpperCase()}] ${descLimpa}`;
-
-      const kmAtual = parseFloat(document.getElementById('m-km-atual').value || 0);
-      const kmProx = parseFloat(document.getElementById('m-km-prox').value || 0);
-      const horasAtual = parseFloat(document.getElementById('m-horas-atual').value || 0);
-      const horasProx = parseFloat(document.getElementById('m-horas-prox').value || 0);
-
-      let anexos = [];
-      if (editId) {
-        const mAntiga = manutencoesCache.find(x => x.id === editId);
-        if (mAntiga) anexos = extrairMetadados(mAntiga).anexos;
-      }
-
-      for (let i = 0; i < arquivosSelecionadosManut.length; i++) {
-        const f = arquivosSelecionadosManut[i];
-        const isPdf = f.name.toLowerCase().endsWith('.pdf') || f.type.includes('pdf');
-        const path = `${usuarioAtual.id}/manut_${Date.now()}_${i}.${f.name.split('.').pop()}`;
-        const { error } = await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
-        if (!error) {
-          const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
-          if (s) anexos.push({ nome: f.name, url: s.signedUrl, path, tipo: isPdf ? 'pdf' : 'image' });
-        }
-      }
-
-      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx });
-
-      const payload = {
-        ambiente: ambienteAtual,
-        veiculo_id: veiculoId,
-        descricao_servico: descFinal,
-        data_manutencao: document.getElementById('m-data').value,
-        km_horimetro: kmAtual > 0 ? kmAtual : horasAtual,
-        proximo_km_horimetro: kmProx > 0 ? kmProx : horasProx,
-        valor: parseFloat(document.getElementById('m-val').value || 0),
-        oficina_fornecedor: document.getElementById('m-ofic').value.trim(),
-        comprovante_url: anexos.length > 0 ? JSON.stringify(anexos) : null,
-        observacoes: observacoesJSON
-      };
-
-      if (editId) {
-        await sbClient.from('manutencoes').update(payload).eq('id', editId);
-      } else {
-        payload.user_id = usuarioAtual.id;
-        await sbClient.from('manutencoes').insert(payload);
-      }
-
-      if (kmAtual > 0) await sbClient.from('veiculos').update({ km_horimetro_atual: kmAtual }).eq('id', veiculoId);
-      fecharModalManutencao();
-      carregarTudoDoBanco();
-    }
-
-    function editarManutencao(id) {
-      const m = manutencoesCache.find(x => x.id === id);
-      if (!m) return;
-      abrirModalManutencao();
-      document.getElementById('modal-manut-titulo').innerText = "Editar Manutenção";
-      document.getElementById('m-edit-id').value = m.id;
-      document.getElementById('m-veic').value = m.veiculo_id || '';
-
-      const { kmAtual, kmProx, horasAtual, horasProx } = extrairMetadados(m);
-      document.getElementById('m-km-atual').value = kmAtual;
-      document.getElementById('m-km-prox').value = kmProx;
-      document.getElementById('m-horas-atual').value = horasAtual;
-      document.getElementById('m-horas-prox').value = horasProx;
-
-      let desc = m.descricao_servico || '';
-      if (desc.includes('[PREVENTIVA')) setTipoManutencao('preventiva');
-      else if (desc.includes('[CORRETIVA')) setTipoManutencao('corretiva');
-      document.getElementById('m-desc').value = desc.replace(/\[[^\]]+\]/g, '').trim();
-
-      document.getElementById('m-data').value = m.data_manutencao || '';
-      document.getElementById('m-val').value = m.valor || 0;
-      document.getElementById('m-ofic').value = m.oficina_fornecedor || '';
-      calcularRestanteTudo();
-    }
-
-    // VEÍCULOS & DOCUMENTOS
-    function renderizarVeiculos() {
-      document.getElementById('lista-veiculos').innerHTML = veiculosCache.map(v => `
-        <div class="p-4 bg-white border rounded-2xl space-y-2">
-          <div class="flex justify-between items-start"><div><span class="text-[9px] bg-stone-100 px-1 rounded uppercase font-bold">${v.tipo}</span><h3 class="text-sm font-bold mt-1">${v.nome}</h3></div><button onclick="excluirRegistro('veiculos', '${v.id}')" class="text-stone-400 hover:text-red-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>
-          <div class="text-xs text-stone-500 pt-2 border-t flex justify-between"><span>Placa: <b>${v.placa || 'S/P'}</b></span><span>Uso: <b>${v.km_horimetro_atual}</b></span></div>
-        </div>
-      `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum veículo.</div>';
-      lucide.createIcons();
-    }
-
-    function abrirModalVeiculo() {
-      document.getElementById('modal-titulo').innerText = "Cadastrar Veículo";
-      document.getElementById('modal-corpo').innerHTML = `
-        <div class="space-y-3">
-          <div><label class="text-[11px] font-semibold">Nome</label><input id="v-nome" class="input-padrao" placeholder="Ex: Munck Scania"></div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="text-[11px] font-semibold">Tipo</label><select id="v-tipo" class="input-padrao"><option>Caminhão</option><option>Guindaste</option><option>Carro</option><option>Outro</option></select></div>
-            <div><label class="text-[11px] font-semibold">Placa</label><input id="v-placa" class="input-padrao" placeholder="ABC-1234"></div>
-          </div>
-          <div><label class="text-[11px] font-semibold">KM / Horímetro Inicial</label><input id="v-km" type="number" step="0.1" class="input-padrao" placeholder="0"></div>
-          <button type="button" onclick="salvarVeiculo()" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Salvar Veículo</button>
-        </div>
-      `;
-      abrirModal();
-    }
-
-    async function salvarVeiculo() {
-      await sbClient.from('veiculos').insert({
-        user_id: usuarioAtual.id,
-        ambiente: ambienteAtual,
-        nome: document.getElementById('v-nome').value,
-        tipo: document.getElementById('v-tipo').value,
-        placa: document.getElementById('v-placa').value,
-        km_horimetro_atual: parseFloat(document.getElementById('v-km').value || 0)
-      });
-      fecharModal();
-      carregarTudoDoBanco();
-    }
-
-    function renderizarDocumentos() {
-      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
-      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#1C1E1D] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
-
-      let docs = placaFiltroAtual === 'todos' ? documentosCache : documentosCache.filter(d => d.veiculo_id === placaFiltroAtual);
-      document.getElementById('grade-documentos').innerHTML = docs.map(d => `
-        <div class="p-4 bg-white border border-stone-200 rounded-2xl flex justify-between items-center text-xs shadow-2xs">
-          <div><div class="font-bold">${d.titulo}</div><div class="text-[10px] text-stone-400">${d.categoria} • ${d.veiculos?.placa || 'Geral'}</div></div>
-          <a href="${d.arquivo_url}" target="_blank" class="text-[#E06A3B] font-bold">Baixar</a>
-        </div>
-      `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum documento.</div>';
-      lucide.createIcons();
-    }
-    function filtrarDocs(id) { placaFiltroAtual = id; renderizarDocumentos(); }
-
-    function abrirModalDoc() {
-      document.getElementById('modal-titulo').innerText = "Anexar Documento";
-      let opts = '<option value="">Geral</option>' + veiculosCache.map(v => `<option value="${v.id}">${v.nome} (${v.placa})</option>`).join('');
-      document.getElementById('modal-corpo').innerHTML = `
-        <div class="space-y-3">
-          <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="CRLV 2026..."></div>
-          <div><label class="text-[11px] font-semibold">Veículo</label><select id="d-veic" class="input-padrao">${opts}</select></div>
-          <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs"></div>
-          <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#1C1E1D] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
-        </div>
-      `;
-      abrirModal();
-    }
-
-    async function salvarDocumento() {
-      const f = document.getElementById('d-file').files[0];
-      if (!f) return alert('Selecione um arquivo.');
-      const path = `${usuarioAtual.id}/doc_${Date.now()}.${f.name.split('.').pop()}`;
-      await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
-      const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
-      await sbClient.from('documentos').insert({
-        user_id: usuarioAtual.id,
-        ambiente: ambienteAtual,
-        veiculo_id: document.getElementById('d-veic').value || null,
-        titulo: document.getElementById('d-titulo').value,
-        categoria: 'Documento',
-        arquivo_url: s.signedUrl,
-        arquivo_path: path
-      });
-      fecharModal();
-      carregarTudoDoBanco();
-    }
-
-    async function excluirRegistro(tabela, id) {
-      if (!confirm('Deseja excluir este registro?')) return;
-      await sbClient.from(tabela).delete().eq('id', id);
-      carregarTudoDoBanco();
-    }
-
-    function trocarAba(aba) {
-      ['assistente', 'dashboard', 'manutencoes', 'veiculos', 'documentos'].forEach(a => {
-        const el = document.getElementById('aba-' + a);
-        if (el) el.classList.add('hidden');
-        const btn = document.getElementById('btn-' + a);
-        if (btn) btn.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-stone-400 hover:text-white hover:bg-stone-800/50";
-      });
-      document.getElementById('aba-' + aba)?.classList.remove('hidden');
-      const btn = document.getElementById('btn-' + aba);
-      if (btn) btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#2A2C2B] text-white";
-      const nomes = { assistente: 'Assistente', dashboard: 'Visão geral', manutencoes: 'Manutenções & Histórico', veiculos: 'Frota e equipamentos', documentos: 'Documentos por placa' };
-      document.getElementById('breadcrumb-aba').innerText = nomes[aba] || 'Assistente';
-      lucide.createIcons();
-    }
-
-    function abrirModal() { document.getElementById('modal-container').classList.remove('hidden'); lucide.createIcons(); }
-    function fecharModal() { document.getElementById('modal-container').classList.add('hidden'); }
-  </script>
-</body>
-</html>
