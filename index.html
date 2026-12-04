@@ -634,3 +634,125 @@
     function filtrarManutencoes() { renderizarManutencoes(); }
 
     function renderizarManutencoes() {
+      const lista = document.getElementById('lista-manutencoes');
+      if (manutencoesCache.length === 0) { lista.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-stone-400 text-xs">Nenhuma manutenção registrada.</div>'; return; }
+      window.anexosMemoria = {};
+      const busca = (document.getElementById('busca-manutencao')?.value || '').toLowerCase().trim();
+
+      const filtradas = manutencoesCache.filter(m => {
+        const desc = (m.descricao_servico || '').toLowerCase();
+        if (filtroTipoManutencaoAtual === 'preventiva' && !desc.includes('[preventiva')) return false;
+        if (filtroTipoManutencaoAtual === 'corretiva' && !desc.includes('[corretiva')) return false;
+        if (busca) {
+          const n = (m.veiculos?.nome || '').toLowerCase();
+          const p = (m.veiculos?.placa || '').toLowerCase();
+          if (!n.includes(busca) && !p.includes(busca) && !desc.includes(busca)) return false;
+        }
+        return true;
+      });
+
+      if (filtradas.length === 0) { lista.innerHTML = '<div class="col-span-full bg-white p-8 rounded-3xl border text-center text-stone-400 text-xs">Nenhuma manutenção encontrada.</div>'; return; }
+
+      lista.innerHTML = filtradas.map(m => {
+        const { kmAtual, kmProx, horasAtual, horasProx, anexos } = extrairMetadados(m);
+        window.anexosMemoria[m.id] = anexos;
+
+        let textoKmHoras = '';
+        if (kmAtual > 0) textoKmHoras += `${new Intl.NumberFormat('pt-BR').format(kmAtual)} km`;
+        if (horasAtual > 0) textoKmHoras += (textoKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasAtual)} h`;
+        if (!textoKmHoras) textoKmHoras = '0 km';
+
+        let textoProxKmHoras = '';
+        if (kmProx > 0) textoProxKmHoras += `${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
+        if (horasProx > 0) textoProxKmHoras += (textoProxKmHoras ? ' • ' : '') + `${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
+        if (!textoProxKmHoras) textoProxKmHoras = '—';
+
+        const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
+
+        return `
+          <div class="bg-white border border-slate-200/90 rounded-3xl p-5 space-y-4 shadow-sm hover:border-slate-400 transition">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-bold text-slate-500 uppercase">${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})</span>
+                <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${m.descricao_servico}</h3>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="editarManutencao('${m.id}')" title="Editar" class="text-slate-400 hover:text-blue-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                <button onclick="excluirRegistro('manutencoes', '${m.id}')" title="Excluir" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs pt-1 border-t border-slate-100">
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="calendar" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+                <div><span class="text-slate-400 text-[10px] block">Data</span><span class="font-extrabold text-slate-900 text-xs">${m.data_manutencao || '—'}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="gauge" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+                <div><span class="text-slate-400 text-[10px] block">KM / Horas</span><span class="font-extrabold text-slate-900 text-xs">${textoKmHoras}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i data-lucide="dollar-sign" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
+                <div><span class="text-slate-400 text-[10px] block">Valor</span><span class="font-extrabold text-slate-900 text-xs">${valorFmt}</span></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <span class="text-slate-600 font-bold flex items-center gap-1.5"><i data-lucide="paperclip" class="w-4 h-4 text-slate-500"></i> ${anexos.length} anexos</span>
+              <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-xl flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-500"></i> PDF e fotos</span>
+            </div>
+
+            <button onclick="abrirDetalhesManutencao('${m.id}')" class="w-full py-3.5 px-4 bg-[#0F172A] hover:bg-black text-white text-xs font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition">
+              <i data-lucide="folder" class="w-4 h-4"></i><span>Acessar manutenção</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function abrirDetalhesManutencao(id) {
+      const m = manutencoesCache.find(x => x.id === id);
+      if (!m) return;
+      const { kmAtual, kmProx, horasAtual, horasProx, anexos } = extrairMetadados(m);
+
+      document.getElementById('det-veiculo-badge').innerText = `${m.veiculos?.nome || 'Veículo'} (${m.veiculos?.placa || 'Sem Placa'})`;
+      document.getElementById('det-titulo').innerText = m.descricao_servico;
+      document.getElementById('det-descricao').innerText = m.descricao_servico;
+      document.getElementById('det-data').innerText = m.data_manutencao || '—';
+      document.getElementById('det-valor').innerText = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
+      document.getElementById('det-km').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(kmAtual)} km | Próx: ${new Intl.NumberFormat('pt-BR').format(kmProx)} km`;
+      document.getElementById('det-horas').innerText = `Atual: ${new Intl.NumberFormat('pt-BR').format(horasAtual)} h | Próx: ${new Intl.NumberFormat('pt-BR').format(horasProx)} h`;
+      document.getElementById('det-oficina').innerText = m.oficina_fornecedor || 'Não informada';
+
+      document.getElementById('det-btn-editar').onclick = () => { fecharDetalhesManutencao(); editarManutencao(m.id); };
+
+      const divGaleria = document.getElementById('det-anexos-galeria');
+      if (anexos.length === 0) {
+        divGaleria.innerHTML = '<div class="p-4 bg-slate-50 border rounded-2xl text-center text-slate-400 text-xs">Nenhum anexo salvo.</div>';
+      } else {
+        divGaleria.innerHTML = `
+          <div class="space-y-2">
+            ${anexos.filter(a => a.tipo === 'pdf').map(a => `
+              <div class="flex items-center justify-between p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs font-bold text-red-700">
+                <span class="truncate max-w-[200px]">📄 ${a.nome || 'PDF'}</span>
+                <a href="${a.url}" target="_blank" class="px-3 py-1 bg-red-600 text-white rounded-lg">Abrir</a>
+              </div>
+            `).join('')}
+            ${anexos.some(a => a.tipo === 'image') ? `
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                ${anexos.filter(a => a.tipo === 'image').map(a => `
+                  <img src="${a.url}" onclick="abrirFotoViewer('${a.url}')" class="w-full h-20 object-cover rounded-xl border cursor-pointer hover:opacity-80" />
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-acessar-manutencao').classList.remove('hidden');
+      l
