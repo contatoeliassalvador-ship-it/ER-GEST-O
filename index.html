@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ASSISTENTE ER - GUINDASTES & OPERAÇÕES</title>
+  <!-- Ícone ER GESTÃO para iPhone e navegadores -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" sizes="512x512" href="/apple-touch-icon.png?v=2">
+  <meta name="theme-color" content="#061945">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -779,7 +783,6 @@
     function fecharFotoViewer() { document.getElementById('modal-foto-viewer').classList.add('hidden'); }
 
     function abrirModalManutencao() {
-      restaurarBotaoSalvarManutencao();
       document.getElementById('m-edit-id').value = "";
       document.getElementById('modal-manut-titulo').innerText = "Registrar Manutenção";
       document.getElementById('form-manutencao-custom').reset();
@@ -877,7 +880,6 @@
     }
 
     function limparFormularioManutencao() {
-      restaurarBotaoSalvarManutencao();
       document.getElementById('form-manutencao-custom').reset();
       document.getElementById('m-data').value = new Date().toISOString().slice(0, 10);
       document.getElementById('m-intervalo-meses').value = '';
@@ -910,91 +912,68 @@
       `).join('');
     }
 
-    function restaurarBotaoSalvarManutencao() {
-      const btn = document.getElementById('btn-salvar-custom');
-      if (!btn) return;
-      btn.innerText = 'Salvar Manutenção';
-      btn.disabled = false;
-    }
-
     async function salvarManutencaoCompleta(e) {
       e.preventDefault();
       const btn = document.getElementById('btn-salvar-custom');
-      // Evita envios duplicados e só entra neste estado após o envio real do formulário.
-      if (btn.disabled) return;
-      btn.innerText = 'Salvando...';
-      btn.disabled = true;
+      btn.innerText = "Salvando..."; btn.disabled = true;
 
-      try {
-        const editId = document.getElementById('m-edit-id').value;
-        const veiculoId = document.getElementById('m-veic').value;
-        const tipo = document.getElementById('m-tipo').value;
-        const cat = document.getElementById('m-categoria').value;
-        const descLimpa = document.getElementById('m-desc').value.trim();
-        const descFinal = `[${tipo.toUpperCase()} | ${cat.toUpperCase()}] ${descLimpa}`;
+      const editId = document.getElementById('m-edit-id').value;
+      const veiculoId = document.getElementById('m-veic').value;
+      const tipo = document.getElementById('m-tipo').value;
+      const cat = document.getElementById('m-categoria').value;
+      const descLimpa = document.getElementById('m-desc').value.trim();
+      const descFinal = `[${tipo.toUpperCase()} | ${cat.toUpperCase()}] ${descLimpa}`;
 
-        const kmAtual = parseFloat(document.getElementById('m-km-atual').value || 0);
-        const kmProx = parseFloat(document.getElementById('m-km-prox').value || 0);
-        const horasAtual = parseFloat(document.getElementById('m-horas-atual').value || 0);
-        const horasProx = parseFloat(document.getElementById('m-horas-prox').value || 0);
-        const intervaloMeses = parseInt(document.getElementById('m-intervalo-meses').value || 0, 10);
-        const dataProximaManutencao = adicionarMesesData(document.getElementById('m-data').value, intervaloMeses);
+      const kmAtual = parseFloat(document.getElementById('m-km-atual').value || 0);
+      const kmProx = parseFloat(document.getElementById('m-km-prox').value || 0);
+      const horasAtual = parseFloat(document.getElementById('m-horas-atual').value || 0);
+      const horasProx = parseFloat(document.getElementById('m-horas-prox').value || 0);
+      const intervaloMeses = parseInt(document.getElementById('m-intervalo-meses').value || 0, 10);
+      const dataProximaManutencao = adicionarMesesData(document.getElementById('m-data').value, intervaloMeses);
 
-        let anexos = [];
-        if (editId) {
-          const mAntiga = manutencoesCache.find(x => x.id === editId);
-          if (mAntiga) anexos = extrairMetadados(mAntiga).anexos;
-        }
+      let anexos = [];
+      if (editId) {
+        const mAntiga = manutencoesCache.find(x => x.id === editId);
+        if (mAntiga) anexos = extrairMetadados(mAntiga).anexos;
+      }
 
-        for (let i = 0; i < arquivosSelecionadosManut.length; i++) {
-          const f = arquivosSelecionadosManut[i];
-          const isPdf = f.name.toLowerCase().endsWith('.pdf') || f.type.includes('pdf');
-          const path = `${usuarioAtual.id}/manut_${Date.now()}_${i}.${f.name.split('.').pop()}`;
-          const { error } = await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
-          if (error) throw error;
-          const { data: s, error: signedUrlError } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
-          if (signedUrlError) throw signedUrlError;
+      for (let i = 0; i < arquivosSelecionadosManut.length; i++) {
+        const f = arquivosSelecionadosManut[i];
+        const isPdf = f.name.toLowerCase().endsWith('.pdf') || f.type.includes('pdf');
+        const path = `${usuarioAtual.id}/manut_${Date.now()}_${i}.${f.name.split('.').pop()}`;
+        const { error } = await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
+        if (!error) {
+          const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
           if (s) anexos.push({ nome: f.name, url: s.signedUrl, path, tipo: isPdf ? 'pdf' : 'image' });
         }
-
-        const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx, intervalo_meses: intervaloMeses });
-        const payload = {
-          ambiente: ambienteAtual,
-          veiculo_id: veiculoId,
-          descricao_servico: descFinal,
-          data_manutencao: document.getElementById('m-data').value,
-          proxima_data: dataProximaManutencao || null,
-          km_horimetro: kmAtual > 0 ? kmAtual : horasAtual,
-          proximo_km_horimetro: kmProx > 0 ? kmProx : horasProx,
-          valor: parseFloat(document.getElementById('m-val').value || 0),
-          oficina_fornecedor: document.getElementById('m-ofic').value.trim(),
-          comprovante_url: anexos.length > 0 ? JSON.stringify(anexos) : null,
-          observacoes: observacoesJSON
-        };
-
-        let resultado;
-        if (editId) {
-          resultado = await sbClient.from('manutencoes').update(payload).eq('id', editId);
-        } else {
-          payload.user_id = usuarioAtual.id;
-          resultado = await sbClient.from('manutencoes').insert(payload);
-        }
-        if (resultado?.error) throw resultado.error;
-
-        if (kmAtual > 0) {
-          const atualizacaoVeiculo = await sbClient.from('veiculos').update({ km_horimetro_atual: kmAtual }).eq('id', veiculoId);
-          if (atualizacaoVeiculo?.error) throw atualizacaoVeiculo.error;
-        }
-
-        fecharModalManutencao();
-        await carregarTudoDoBanco();
-      } catch (erro) {
-        console.error('Erro ao salvar manutenção:', erro);
-        alert('Não foi possível salvar a manutenção. Confira sua conexão e tente novamente.');
-      } finally {
-        // Sempre libera o botão, inclusive se upload, banco ou atualização falhar.
-        restaurarBotaoSalvarManutencao();
       }
+
+      const observacoesJSON = JSON.stringify({ km_atual: kmAtual, km_prox: kmProx, horas_atual: horasAtual, horas_prox: horasProx, intervalo_meses: intervaloMeses });
+
+      const payload = {
+        ambiente: ambienteAtual,
+        veiculo_id: veiculoId,
+        descricao_servico: descFinal,
+        data_manutencao: document.getElementById('m-data').value,
+        proxima_data: dataProximaManutencao || null,
+        km_horimetro: kmAtual > 0 ? kmAtual : horasAtual,
+        proximo_km_horimetro: kmProx > 0 ? kmProx : horasProx,
+        valor: parseFloat(document.getElementById('m-val').value || 0),
+        oficina_fornecedor: document.getElementById('m-ofic').value.trim(),
+        comprovante_url: anexos.length > 0 ? JSON.stringify(anexos) : null,
+        observacoes: observacoesJSON
+      };
+
+      if (editId) {
+        await sbClient.from('manutencoes').update(payload).eq('id', editId);
+      } else {
+        payload.user_id = usuarioAtual.id;
+        await sbClient.from('manutencoes').insert(payload);
+      }
+
+      if (kmAtual > 0) await sbClient.from('veiculos').update({ km_horimetro_atual: kmAtual }).eq('id', veiculoId);
+      fecharModalManutencao();
+      carregarTudoDoBanco();
     }
 
     function editarManutencao(id) {
