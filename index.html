@@ -44,10 +44,6 @@
       <div class="w-7 h-7 rounded-lg bg-[#2457C5] text-white flex items-center justify-center font-bold text-[10px]">ER</div>
       <span class="text-xs font-bold tracking-wider">ASSISTENTE <span class="text-[#2457C5]">ER</span></span>
     </div>
-    <button onclick="alternarContextoDrop()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-stone-700 bg-stone-800 text-[11px] font-semibold">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="label-ambiente-mobile">ER Guindastes</span>
-      <i data-lucide="chevron-down" class="w-3 h-3 text-stone-400"></i>
-    </button>
   </div>
   <div id="backdrop-lateral" onclick="fecharBarraLateral()" class="fixed inset-0 bg-stone-950/60 z-40 hidden md:hidden"></div>
 
@@ -89,16 +85,9 @@
   <main class="flex-1 flex flex-col min-w-0">
     <header class="hidden md:flex bg-white/80 border-b border-stone-200/80 px-6 py-3.5 items-center justify-between sticky top-0 z-20">
       <div class="flex items-center gap-2 text-xs text-stone-400"><span class="uppercase tracking-wider text-[10px] font-semibold">Espaço de trabalho</span><span>/</span><span id="breadcrumb-aba" class="text-stone-900 font-semibold">Assistente</span></div>
-      <button onclick="alternarContextoDrop()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-800 shadow-2xs">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="label-ambiente">ER Guindastes</span>
-        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-400"></i>
-      </button>
     </header>
 
-    <div id="drop-ambiente" class="hidden fixed top-14 right-4 md:right-8 w-48 bg-white border border-stone-200 rounded-2xl shadow-xl py-1 z-50 text-xs">
-      <button onclick="selecionarAmbiente('empresa')" class="w-full text-left px-3.5 py-2 hover:bg-stone-50 font-semibold flex items-center justify-between"><span>ER Guindastes</span><span class="text-[9px] bg-stone-100 px-1 rounded">Empresa</span></button>
-      <button onclick="selecionarAmbiente('pessoa_fisica')" class="w-full text-left px-3.5 py-2 hover:bg-stone-50 font-semibold flex items-center justify-between border-t border-stone-100"><span>Pessoa Física</span><span class="text-[9px] bg-stone-100 px-1 rounded">Pessoal</span></button>
-    </div>
+
 
     <div class="flex-1 p-4 sm:p-6 md:p-8 max-w-4xl w-full mx-auto space-y-6">
 
@@ -206,6 +195,7 @@
           <h2 class="text-lg font-bold text-stone-900">Documentos por Placa</h2>
           <button onclick="abrirModalDoc()" class="px-4 py-2 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
         </div>
+        <div id="filtro-tipos-documento" class="flex flex-wrap gap-2"></div>
         <div id="filtro-placas" class="flex flex-wrap gap-2"></div>
         <div id="grade-documentos" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
       </section>
@@ -361,7 +351,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_O2NXNhKiw5ism295beG6aA_-UNynzkG";
 
     const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos', filtroTipoManutencaoAtual = 'todas';
+    let usuarioAtual = null, ambienteAtual = 'empresa', placaFiltroAtual = 'todos', filtroCategoriaDocAtual = 'Todos', filtroTipoManutencaoAtual = 'todas';
     let veiculosCache = [], manutencoesCache = [], documentosCache = [];
     window.anexosMemoria = {};
     let arquivosSelecionadosManut = [];
@@ -422,16 +412,6 @@
       await sbClient.auth.signOut();
       usuarioAtual = null;
       document.getElementById('tela-login').classList.remove('hidden');
-    }
-
-    function alternarContextoDrop() { document.getElementById('drop-ambiente').classList.toggle('hidden'); }
-    function selecionarAmbiente(amb) {
-      ambienteAtual = amb; placaFiltroAtual = 'todos';
-      const n = amb === 'empresa' ? 'ER Guindastes' : 'Pessoa Física';
-      document.getElementById('label-ambiente').innerText = n;
-      document.getElementById('label-ambiente-mobile').innerText = n;
-      document.getElementById('drop-ambiente').classList.add('hidden');
-      carregarTudoDoBanco();
     }
 
     async function carregarTudoDoBanco() {
@@ -1125,28 +1105,52 @@
     }
 
     function renderizarDocumentos() {
-      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
-      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">Todos</button>` + opts;
+      const tipos = ['Todos', 'Laudo', 'CRLV', 'Outro'];
+      document.getElementById('filtro-tipos-documento').innerHTML = tipos.map(tipo => `
+        <button onclick="filtrarCategoriaDoc('${tipo}')" class="px-3 py-1 rounded-xl text-xs border ${filtroCategoriaDocAtual === tipo ? 'bg-[#173B7A] text-white border-[#173B7A]' : 'bg-white text-stone-600 border-stone-200'}">${tipo === 'Laudo' ? 'Laudos' : tipo === 'Outro' ? 'Outros' : tipo}</button>
+      `).join('');
 
-      let docs = placaFiltroAtual === 'todos' ? documentosCache : documentosCache.filter(d => d.veiculo_id === placaFiltroAtual);
-      document.getElementById('grade-documentos').innerHTML = docs.map(d => `
-        <div class="p-4 bg-white border border-stone-200 rounded-2xl flex justify-between items-center text-xs shadow-2xs">
-          <div><div class="font-bold">${d.titulo}</div><div class="text-[10px] text-stone-400">${d.categoria} • ${d.veiculos?.placa || 'Geral'}</div></div>
-          <a href="${d.arquivo_url}" target="_blank" class="text-[#2457C5] font-bold">Baixar</a>
-        </div>
-      `).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum documento.</div>';
+      const opts = veiculosCache.map(v => `<button onclick="filtrarDocs('${v.id}')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === v.id ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">${v.placa || v.nome}</button>`).join('');
+      document.getElementById('filtro-placas').innerHTML = `<button onclick="filtrarDocs('todos')" class="px-3 py-1 rounded-xl text-xs border ${placaFiltroAtual === 'todos' ? 'bg-[#173B7A] text-white' : 'bg-white text-stone-600'}">Todas as placas</button>` + opts;
+
+      let docs = documentosCache.filter(d => {
+        const placaOk = placaFiltroAtual === 'todos' || d.veiculo_id === placaFiltroAtual;
+        const categoriaSalva = (d.categoria || '').toLowerCase();
+        const categoria = categoriaSalva === 'documento' || !categoriaSalva ? 'Outro' : categoriaSalva === 'laudo' ? 'Laudo' : categoriaSalva === 'crlv' ? 'CRLV' : 'Outro';
+        const tipoOk = filtroCategoriaDocAtual === 'Todos' || categoria === filtroCategoriaDocAtual;
+        return placaOk && tipoOk;
+      });
+
+      document.getElementById('grade-documentos').innerHTML = docs.map(d => {
+        const cat = (d.categoria || '').toLowerCase();
+        const categoriaExibida = cat === 'laudo' ? 'Laudo' : cat === 'crlv' ? 'CRLV' : 'Outro';
+        return `
+          <div class="p-4 bg-white border border-stone-200 rounded-2xl flex justify-between items-center text-xs shadow-2xs">
+            <div><div class="font-bold">${d.titulo || categoriaExibida}</div><div class="text-[10px] text-stone-400">${categoriaExibida} • ${d.veiculos?.placa || 'Geral'}</div></div>
+            <a href="${d.arquivo_url}" target="_blank" rel="noopener" class="text-[#2457C5] font-bold">Baixar</a>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full p-8 bg-white border rounded-2xl text-center text-stone-400 text-xs">Nenhum documento nesta categoria/placa.</div>';
       lucide.createIcons();
     }
     function filtrarDocs(id) { placaFiltroAtual = id; renderizarDocumentos(); }
+    function filtrarCategoriaDoc(tipo) { filtroCategoriaDocAtual = tipo; renderizarDocumentos(); }
 
     function abrirModalDoc() {
       document.getElementById('modal-titulo').innerText = "Anexar Documento";
       let opts = '<option value="">Geral</option>' + veiculosCache.map(v => `<option value="${v.id}">${v.nome} (${v.placa})</option>`).join('');
       document.getElementById('modal-corpo').innerHTML = `
         <div class="space-y-3">
-          <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="CRLV 2026..."></div>
+          <div><label class="text-[11px] font-semibold">Tipo de documento</label>
+            <select id="d-categoria" class="input-padrao">
+              <option value="CRLV">CRLV</option>
+              <option value="Laudo">Laudo</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div><label class="text-[11px] font-semibold">Título</label><input id="d-titulo" class="input-padrao" placeholder="Ex.: CRLV 2026, Laudo do Munck..."></div>
           <div><label class="text-[11px] font-semibold">Veículo</label><select id="d-veic" class="input-padrao">${opts}</select></div>
-          <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs"></div>
+          <div><label class="text-[11px] font-semibold">Arquivo</label><input id="d-file" type="file" class="text-xs" accept=".pdf,.jpg,.jpeg,.png"></div>
           <button type="button" onclick="salvarDocumento()" id="btn-doc" class="w-full py-2.5 bg-[#173B7A] text-white text-xs font-semibold rounded-xl">Enviar Arquivo</button>
         </div>
       `;
@@ -1156,20 +1160,33 @@
     async function salvarDocumento() {
       const f = document.getElementById('d-file').files[0];
       if (!f) return alert('Selecione um arquivo.');
-      const path = `${usuarioAtual.id}/doc_${Date.now()}.${f.name.split('.').pop()}`;
-      await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
-      const { data: s } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
-      await sbClient.from('documentos').insert({
-        user_id: usuarioAtual.id,
-        ambiente: ambienteAtual,
-        veiculo_id: document.getElementById('d-veic').value || null,
-        titulo: document.getElementById('d-titulo').value,
-        categoria: 'Documento',
-        arquivo_url: s.signedUrl,
-        arquivo_path: path
-      });
-      fecharModal();
-      carregarTudoDoBanco();
+      const btn = document.getElementById('btn-doc');
+      btn.disabled = true;
+      btn.innerText = 'Enviando...';
+      try {
+        const path = `${usuarioAtual.id}/doc_${Date.now()}.${f.name.split('.').pop()}`;
+        const { error: uploadError } = await sbClient.storage.from('er_gestao_arquivos').upload(path, f);
+        if (uploadError) throw uploadError;
+        const { data: s, error: urlError } = await sbClient.storage.from('er_gestao_arquivos').createSignedUrl(path, 31536000);
+        if (urlError || !s) throw (urlError || new Error('Não foi possível gerar o link do arquivo.'));
+        const { error: insertError } = await sbClient.from('documentos').insert({
+          user_id: usuarioAtual.id,
+          ambiente: ambienteAtual,
+          veiculo_id: document.getElementById('d-veic').value || null,
+          titulo: document.getElementById('d-titulo').value.trim(),
+          categoria: document.getElementById('d-categoria').value,
+          arquivo_url: s.signedUrl,
+          arquivo_path: path
+        });
+        if (insertError) throw insertError;
+        fecharModal();
+        carregarTudoDoBanco();
+      } catch (e) {
+        console.error('Erro ao enviar documento:', e);
+        alert('Não foi possível enviar o documento. Tente novamente.');
+        btn.disabled = false;
+        btn.innerText = 'Enviar Arquivo';
+      }
     }
 
     async function excluirRegistro(tabela, id) {
