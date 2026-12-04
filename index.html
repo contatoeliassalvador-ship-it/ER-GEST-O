@@ -536,8 +536,8 @@
 
         // Se encontrou o caminhão pela placa
         if (veiculoAchado) {
-          const matchKm = textoLimpo.match(/(\d[\d\.\,]*)\s*(km|k|quilometros)/i);
-          const matchHoras = textoLimpo.match(/(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)/i);
+          const matchKm = textoLimpo.match(/(?:^|[\s,;])(\d[\d\.\,]*)\s*(km|k|quilometros)\b/i);
+          const matchHoras = textoLimpo.match(/(?:^|[\s,;])(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)\b/i);
 
           const kmNovo = matchKm ? extrairNumeroPuro(matchKm[1]) : 0;
           const horasNovas = matchHoras ? extrairNumeroPuro(matchHoras[1]) : 0;
