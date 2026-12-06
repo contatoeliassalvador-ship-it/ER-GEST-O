@@ -22,6 +22,15 @@
     [class*="text-stone-900"],[class*="text-slate-900"],[class*="text-gray-900"]{color:var(--er-white)!important}
     [class*="text-stone-700"],[class*="text-slate-700"],[class*="text-slate-600"],[class*="text-stone-600"],[class*="text-slate-500"],[class*="text-stone-500"],[class*="text-slate-400"],[class*="text-stone-400"]{color:var(--er-muted)!important}
     [class*="divide-stone-"],[class*="divide-slate-"]>*+*{border-color:var(--er-line)!important}
+    /* Contraste dos cartões do formulário Registrar Manutenção */
+    .maintenance-metric-card{background:#111f43!important;border:1px solid #35518b!important;color:#f4f7ff!important}
+    .maintenance-metric-card .maintenance-field-label{color:#c8d5f2!important}
+    .maintenance-metric-card .maintenance-divider{border-color:#344a78!important}
+    .maintenance-time-card{background:#111f43!important;border:1px solid #d5a928!important;color:#f4f7ff!important}
+    .maintenance-time-card .maintenance-field-label{color:#f0d98c!important}
+    .maintenance-time-card .maintenance-helper{color:#bdc9e5!important}
+    .maintenance-time-card #m-previsao-tempo{color:#ffc247!important}
+    .maintenance-time-card #m-contagem-tempo{color:#d5def2!important}
     button{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
     button:active{transform:scale(.985)}
     [class*="bg-[#2457C5]"],[class*="bg-[#173B7A]"],[class*="bg-blue-600"],[class*="bg-blue-700"]{background:linear-gradient(110deg,var(--er-blue2),var(--er-blue))!important;color:white!important}
@@ -339,9 +348,9 @@
           <textarea id="m-desc" rows="2" maxlength="500" required class="input-padrao" placeholder="Descreva os serviços realizados..."></textarea>
         </div>
 
-        <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-3.5 space-y-3">
+        <div class="maintenance-metric-card rounded-2xl p-3.5 space-y-3">
           <div>
-            <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mb-1">
+            <div class="flex justify-between items-center text-[10px] font-bold maintenance-field-label mb-1">
               <span>⏱️ QUILOMETRAGEM (KM)</span><span id="badge-restante-km" class="text-emerald-600 font-extrabold">0 km restantes</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -349,8 +358,8 @@
               <input type="number" step="1" id="m-km-prox" oninput="calcularRestanteTudo()" class="input-padrao text-xs font-bold text-blue-700" placeholder="Próximo KM">
             </div>
           </div>
-          <div class="pt-2 border-t border-blue-100">
-            <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mb-1">
+          <div class="maintenance-divider pt-2 border-t">
+            <div class="flex justify-between items-center text-[10px] font-bold maintenance-field-label mb-1">
               <span>⏳ HORÍMETRO (HORAS DE TRABALHO)</span><span id="badge-restante-horas" class="text-orange-600 font-extrabold">0 horas restantes</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -364,13 +373,13 @@
           <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Data do Serviço</label><input type="date" id="m-data" required oninput="calcularPrevisaoTempo()" class="input-padrao"></div>
           <div class="min-w-0"><label class="text-[11px] font-bold block mb-1 text-slate-700">Valor Total (R$)</label><input type="number" step="0.01" id="m-val" class="input-padrao" placeholder="0,00"></div>
         </div>
-        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2">
-          <label class="text-[11px] font-bold block text-slate-700">📅 PRAZO PARA A PRÓXIMA MANUTENÇÃO</label>
+        <div class="maintenance-time-card rounded-2xl p-3.5 space-y-2">
+          <label class="text-[11px] font-bold block maintenance-field-label">📅 PRAZO PARA A PRÓXIMA MANUTENÇÃO</label>
           <div class="grid grid-cols-2 gap-2 items-center">
-            <div><input type="number" min="1" step="1" id="m-intervalo-meses" oninput="calcularPrevisaoTempo()" class="input-padrao text-xs font-bold" placeholder="Ex.: 6"><span class="text-[10px] text-slate-500">Intervalo em meses</span></div>
-            <div class="text-right"><span class="text-[10px] text-slate-500 block">Previsão</span><span id="m-previsao-tempo" class="text-xs font-extrabold text-amber-700">Informe os meses</span></div>
+            <div><input type="number" min="1" step="1" id="m-intervalo-meses" oninput="calcularPrevisaoTempo()" class="input-padrao text-xs font-bold" placeholder="Ex.: 6"><span class="text-[10px] maintenance-helper">Intervalo em meses</span></div>
+            <div class="text-right"><span class="text-[10px] maintenance-helper block">Previsão</span><span id="m-previsao-tempo" class="text-xs font-extrabold" >Informe os meses</span></div>
           </div>
-          <div id="m-contagem-tempo" class="text-[11px] font-bold text-slate-600">A contagem de dias será atualizada automaticamente conforme a data.</div>
+          <div id="m-contagem-tempo" class="text-[11px] font-bold" >A contagem de dias será atualizada automaticamente conforme a data.</div>
         </div>
 
         <div><label class="text-[11px] font-bold block mb-1">Oficina</label><input type="text" id="m-ofic" class="input-padrao" placeholder="Nome da oficina ou mecânico"></div>
