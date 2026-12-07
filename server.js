@@ -2,7 +2,7 @@
 const express = require('express');
 const path = require('path');
 const webpush = require('web-push');
-console.log('CHAVES VAPID:', webpush.generateVAPIDKeys());
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
