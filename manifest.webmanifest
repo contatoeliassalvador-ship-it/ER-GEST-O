@@ -1,0 +1,9 @@
+{
+  "name": "ER GESTÃO",
+  "short_name": "ER GESTÃO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050b24",
+  "theme_color": "#071b55",
+  "icons": []
+}
