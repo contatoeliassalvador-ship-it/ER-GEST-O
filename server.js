@@ -80,11 +80,16 @@ app.post('/api/push/test', async (req, res) => {
     consulta.searchParams.set('select', 'endpoint,p256dh,auth');
 
     const inscricoesResposta = await fetch(consulta, {
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`
-      }
-    });
+
+  headers: {
+
+    apikey: anonKey,
+
+    Authorization: `Bearer ${token}`
+
+  }
+
+});
 
     if (!inscricoesResposta.ok) {
       throw new Error('Não foi possível consultar as inscrições.');
