@@ -1,13 +1,15 @@
 {
   "name": "er-gestao",
-  "version": "1.1.0",
-  "description": "ER GESTAO - notificacoes push",
+  "version": "1.0.0",
+  "description": "ER GESTAO - Servidor Leve e Veloz",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
-    "express": "^4.19.2",
-    "web-push": "^3.6.7"
+  "scripts": {
+    "start": "node server.js"
   },
-  "engines": { "node": ">=18.0.0" }
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }
