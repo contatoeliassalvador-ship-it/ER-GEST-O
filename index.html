@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ASSISTENTE ER - GUINDASTES & OPERAÇÕES</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#071b55">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -69,6 +69,141 @@
     @media(max-width:360px){.er-topbar{gap:5px!important;padding-left:7px!important;padding-right:7px!important}.er-topbar>div:first-child{gap:6px!important}.er-topbar .er-brand-mark{width:34px!important;height:34px!important;flex-basis:34px}.er-topbar .er-logout-top{width:36px!important;min-width:36px;flex-basis:36px;height:34px!important}.er-topbar .er-mobile-brand{font-size:11px!important;letter-spacing:.02em!important}}
 
     .prazo-verde{color:#22c55e!important}.prazo-laranja{color:#f59e0b!important}.prazo-vermelho{color:#ef4444!important}
+  
+    /* ===== ER GESTÃO | IDENTIDADE VISUAL CLARA =====
+       Apenas estilos: estrutura, funções, IDs e eventos permanecem intactos. */
+    :root{
+      --er-bg:#f5f7fb;
+      --er-panel:#ffffff;
+      --er-panel-2:#f8faff;
+      --er-line:#e2e8f0;
+      --er-blue:#1769e8;
+      --er-blue2:#124fc4;
+      --er-muted:#64748b;
+      --er-white:#17233d;
+      --er-green:#16a34a;
+      --er-orange:#d97706;
+      --er-red:#dc2626;
+    }
+    body{
+      background:#f5f7fb!important;
+      color:#17233d!important;
+    }
+    .er-card,.bg-white{
+      background:#fff!important;
+      border-color:#e3e9f2!important;
+      color:#17233d!important;
+      box-shadow:0 2px 10px rgba(22,45,82,.045);
+    }
+    [class*="bg-stone-50"],[class*="bg-slate-50"],[class*="bg-[#F1F3F5]"],[class*="bg-slate-100"],[class*="bg-stone-100"]{
+      background:#f6f8fc!important;
+    }
+    [class*="border-stone-"],[class*="border-slate-"],[class*="border-[#E"]{
+      border-color:#e2e8f0!important;
+    }
+    [class*="text-stone-900"],[class*="text-slate-900"],[class*="text-gray-900"]{
+      color:#17233d!important;
+    }
+    [class*="text-stone-700"],[class*="text-slate-700"],[class*="text-slate-600"],[class*="text-stone-600"]{
+      color:#475569!important;
+    }
+    [class*="text-stone-500"],[class*="text-slate-500"],[class*="text-slate-400"],[class*="text-stone-400"]{
+      color:#718096!important;
+    }
+    [class*="divide-stone-"],[class*="divide-slate-"]>*+*{
+      border-color:#e8edf4!important;
+    }
+    .input-padrao{
+      background:#fff!important;
+      color:#17233d!important;
+      border-color:#d8e1ee!important;
+    }
+    .input-padrao::placeholder{color:#94a3b8!important}
+    .maintenance-metric-card{
+      background:#f8fbff!important;
+      border:1px solid #dce7f6!important;
+      color:#17233d!important;
+    }
+    .maintenance-metric-card .maintenance-field-label{color:#52627a!important}
+    .maintenance-metric-card .maintenance-divider{border-color:#e2e8f0!important}
+    .maintenance-time-card{
+      background:#fffaf0!important;
+      border:1px solid #f2d28b!important;
+      color:#17233d!important;
+    }
+    .maintenance-time-card .maintenance-field-label{color:#946200!important}
+    .maintenance-time-card .maintenance-helper{color:#64748b!important}
+    .maintenance-time-card #m-previsao-tempo{color:#b77908!important}
+    .maintenance-time-card #m-contagem-tempo{color:#64748b!important}
+    #tela-login{
+      background:linear-gradient(135deg,#f7faff 0%,#edf3ff 55%,#ffffff 100%)!important;
+    }
+    #tela-login>div{
+      background:#fff!important;
+      border:1px solid #e2eaf5!important;
+      box-shadow:0 24px 70px rgba(28,65,125,.12)!important;
+      color:#17233d!important;
+    }
+    #tela-login .login-logo{
+      box-shadow:0 10px 30px rgba(23,105,232,.13)!important;
+    }
+    #barra-lateral{
+      background:#fff!important;
+      border-color:#e2e8f0!important;
+      color:#17233d!important;
+      box-shadow:2px 0 18px rgba(22,45,82,.035);
+    }
+    main{background:#f5f7fb!important}
+    main>header{
+      background:#fff!important;
+      border-color:#e2e8f0!important;
+      color:#17233d!important;
+    }
+    .er-topbar{
+      background:#fff!important;
+      color:#17233d!important;
+      border:1px solid #e2e8f0!important;
+      box-shadow:0 2px 12px rgba(22,45,82,.05);
+    }
+    .er-brand-mark{
+      border-color:#dbe6f5!important;
+      box-shadow:0 3px 12px rgba(18,79,196,.10)!important;
+    }
+    .er-logout-top{
+      background:#f6f8fc!important;
+      border-color:#dce5f0!important;
+      color:#334155!important;
+    }
+    .er-bottom-nav{
+      background:rgba(255,255,255,.97)!important;
+      border-top:1px solid #e2e8f0!important;
+      box-shadow:0 -5px 18px rgba(22,45,82,.06);
+    }
+    .er-bottom-nav button{color:#64748b!important}
+    .er-bottom-nav button.active{
+      color:#1769e8!important;
+      background:#edf4ff!important;
+    }
+    .er-bottom-nav button.active i{stroke:#1769e8!important}
+    #drop-ambiente{
+      background:#fff!important;
+      border-color:#e2e8f0!important;
+      color:#17233d!important;
+      box-shadow:0 12px 30px rgba(22,45,82,.12)!important;
+    }
+    .prazo-verde{color:#15803d!important;background:#dcfce7!important}
+    .prazo-laranja{color:#b45309!important;background:#fef3c7!important}
+    .prazo-vermelho{color:#b91c1c!important;background:#fee2e2!important}
+    .manut-card{background:#fff!important}
+    /* Mantém os botões principais azuis e legíveis */
+    [class*="bg-[#2457C5]"],[class*="bg-[#173B7A]"],[class*="bg-blue-600"],[class*="bg-blue-700"]{
+      background:linear-gradient(110deg,#124fc4,#2478f2)!important;
+      color:#fff!important;
+    }
+    @media(min-width:768px){
+      #barra-lateral{background:#fff!important}
+    }
+
   </style>
 </head>
 <body class="bg-[#FBFBFA] text-slate-900 min-h-screen flex flex-col md:flex-row relative">
