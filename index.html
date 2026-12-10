@@ -51,6 +51,23 @@
     @media(min-width:768px){body{padding-bottom:0}.er-bottom-nav{display:none}#barra-lateral{background:#081331!important}}
     @media(max-width:767px){#barra-lateral{display:none!important}main>header{display:none!important}.er-main-wrap{padding:24px 18px 110px!important}.er-topbar{position:sticky;top:0;z-index:30}.er-bottom-nav{display:grid}}
     .prazo-verde{color:#22c55e!important}.prazo-laranja{color:#f59e0b!important}.prazo-vermelho{color:#ef4444!important}
+
+    /* Correção do cabeçalho mobile: impede que marca, título e botão se sobreponham */
+    @media(max-width:767px){
+      .er-topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;width:100%;box-sizing:border-box;}
+      .er-topbar>div:first-child{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;}
+      .er-topbar .er-brand-mark{width:44px;height:44px;max-width:44px;flex:0 0 44px;border-radius:12px;}
+      .er-topbar>div:first-child>span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(11px,3.2vw,14px)!important;letter-spacing:.08em!important;line-height:1.15;}
+      .er-topbar .er-logout-top{display:flex;align-items:center;justify-content:center;gap:0;min-width:42px;width:42px;height:42px;padding:0!important;flex:0 0 42px;border-radius:12px;}
+      .er-topbar .er-logout-top span{display:none!important;}
+      .er-topbar .er-logout-top i{width:19px;height:19px;}
+    }
+    @media(max-width:360px){
+      .er-topbar{column-gap:7px;padding-left:9px!important;padding-right:9px!important;}
+      .er-topbar .er-brand-mark{width:38px;height:38px;max-width:38px;flex-basis:38px;}
+      .er-topbar>div:first-child{gap:7px;}
+      .er-topbar>div:first-child>span{font-size:11px!important;letter-spacing:.04em!important;}
+    }
   </style>
 </head>
 <body class="bg-[#FBFBFA] text-slate-900 min-h-screen flex flex-col md:flex-row relative">
