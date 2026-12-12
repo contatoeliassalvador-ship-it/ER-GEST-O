@@ -204,9 +204,75 @@
       #barra-lateral{background:#fff!important}
     }
 
-  </style>
+  
+/* Ajuste dos botões de seleção de empresa */
+#tela-login{background:radial-gradient(ellipse at 50% 20%,#fff 0%,#f2f6ff 58%,#eaf1fc 100%)!important}
+#tela-login>div{padding:clamp(1.5rem,5vw,2.5rem)!important;border-radius:30px!important}
+#tela-login h1{color:#123a7a!important}
+#tela-login p.text-blue-200,#tela-login p[class*="text-blue-200"]{color:#64748b!important}
+#tela-login button[onclick*="selecionarAmbiente"]{
+ background:linear-gradient(115deg,#124fc4,#2478f2)!important;border:1px solid #0f4bbd!important;
+ color:#fff!important;min-height:88px;box-shadow:0 7px 18px rgba(23,105,232,.18);
+ transition:transform .18s ease,filter .18s ease
+}
+#tela-login button[onclick*="selecionarAmbiente"]:active{transform:scale(.985);filter:brightness(.96)}
+#tela-login button[onclick*="selecionarAmbiente"] span:first-child{color:#fff!important}
+#tela-login button[onclick*="selecionarAmbiente"] span+span{color:#e6efff!important;font-weight:600}
+#tela-login>div>p:last-child{color:#8794a8!important}
+
+/* Botão de alternância */
+#er-theme-toggle{
+ position:fixed;right:16px;bottom:22px;z-index:100;display:flex;align-items:center;gap:8px;
+ padding:11px 15px;border-radius:999px;border:1px solid #d7e1ef;background:#fff;color:#1e3a63;
+ box-shadow:0 5px 20px rgba(22,45,82,.14);font:600 13px/1.1 system-ui,sans-serif;cursor:pointer
+}
+#er-theme-toggle:active{transform:scale(.97)}
+
+/* Modo escuro */
+body.dark-mode{background:#0b1220!important;color:#e5edf8!important;color-scheme:dark}
+body.dark-mode main,body.dark-mode #tela-login{background:#0b1220!important;color:#e5edf8!important}
+body.dark-mode #tela-login{background:radial-gradient(ellipse at 50% 15%,#17253d,#0b1220 72%)!important}
+body.dark-mode #tela-login>div,body.dark-mode .er-card,body.dark-mode .bg-white,
+body.dark-mode #barra-lateral,body.dark-mode main>header,body.dark-mode .er-topbar,
+body.dark-mode .er-bottom-nav{
+ background:#111c2e!important;color:#e5edf8!important;border-color:#26364e!important;
+ box-shadow:0 3px 14px rgba(0,0,0,.18)!important
+}
+body.dark-mode #tela-login h1{color:#f1f6ff!important}
+body.dark-mode #tela-login p.text-blue-200,body.dark-mode #tela-login p[class*="text-blue-200"],
+body.dark-mode #tela-login>div>p:last-child{color:#a9bad2!important}
+body.dark-mode #tela-login button[onclick*="selecionarAmbiente"]{
+ background:linear-gradient(115deg,#1c55b5,#2676e8)!important;border-color:#397fe5!important
+}
+body.dark-mode [class*="bg-stone-50"],body.dark-mode [class*="bg-slate-50"],
+body.dark-mode [class*="bg-slate-100"],body.dark-mode [class*="bg-stone-100"],
+body.dark-mode .input-padrao,body.dark-mode #drop-ambiente{
+ background:#17253a!important;color:#e5edf8!important;border-color:#34465f!important
+}
+body.dark-mode [class*="text-stone-900"],body.dark-mode [class*="text-slate-900"],
+body.dark-mode [class*="text-gray-900"],body.dark-mode [class*="text-stone-700"],
+body.dark-mode [class*="text-slate-700"],body.dark-mode [class*="text-slate-600"],
+body.dark-mode [class*="text-stone-600"],body.dark-mode [class*="text-slate-500"],
+body.dark-mode [class*="text-stone-500"]{color:#d5e0ef!important}
+body.dark-mode [class*="border-stone-"],body.dark-mode [class*="border-slate-"]{border-color:#2b3b53!important}
+body.dark-mode .maintenance-metric-card{background:#17253a!important;border-color:#34465f!important;color:#e5edf8!important}
+body.dark-mode .maintenance-metric-card .maintenance-field-label{color:#b6c5d9!important}
+body.dark-mode .maintenance-time-card{background:#332b1c!important;border-color:#6c5428!important;color:#f5e7c6!important}
+body.dark-mode .maintenance-time-card .maintenance-field-label{color:#f3ca75!important}
+body.dark-mode .maintenance-time-card #m-previsao-tempo{color:#ffd477!important}
+body.dark-mode #er-theme-toggle{background:#17253a;color:#eaf2ff;border-color:#3a4d68}
+body.dark-mode .er-logout-top{background:#17253a!important;color:#e5edf8!important;border-color:#34465f!important}
+body.dark-mode .er-bottom-nav button{color:#a9bad2!important}
+body.dark-mode .er-bottom-nav button.active{background:#1b3760!important;color:#8dbaff!important}
+body.dark-mode .input-padrao::placeholder{color:#8193ad!important}
+
+</style>
 </head>
 <body class="bg-[#FBFBFA] text-slate-900 min-h-screen flex flex-col md:flex-row relative">
+<button id="er-theme-toggle" type="button" onclick="alternarTemaER()" aria-label="Alternar modo claro e escuro">
+ <span id="er-theme-icon">🌙</span><span id="er-theme-label">Modo escuro</span>
+</button>
+
 
   <!-- SELEÇÃO DE EMPRESA -->
   <div id="tela-login" class="fixed inset-0 z-50 flex items-center justify-center p-5">
@@ -1563,6 +1629,24 @@
 
     function abrirModal() { document.getElementById('modal-container').classList.remove('hidden'); lucide.createIcons(); }
     function fecharModal() { document.getElementById('modal-container').classList.add('hidden'); }
-  </script>
+  
+function aplicarTemaER(tema){
+ const escuro=tema==='escuro';
+ document.body.classList.toggle('dark-mode',escuro);
+ const icon=document.getElementById('er-theme-icon');
+ const label=document.getElementById('er-theme-label');
+ if(icon) icon.textContent=escuro?'☀️':'🌙';
+ if(label) label.textContent=escuro?'Modo claro':'Modo escuro';
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta) meta.setAttribute('content',escuro?'#0b1220':'#ffffff');
+}
+function alternarTemaER(){
+ const novo=document.body.classList.contains('dark-mode')?'claro':'escuro';
+ try{localStorage.setItem('er-gestao-tema',novo)}catch(e){}
+ aplicarTemaER(novo);
+}
+try{aplicarTemaER(localStorage.getItem('er-gestao-tema')||'claro')}catch(e){aplicarTemaER('claro')}
+
+</script>
 </body>
 </html>
