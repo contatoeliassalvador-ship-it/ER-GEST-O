@@ -714,6 +714,12 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
         const statusPrazo = obterStatusPrazo(m);
         const diasTempo = statusPrazo ? statusPrazo.dias : null;
         const textoTempo = statusPrazo ? statusPrazo.texto : '';
+        const kmRestante = kmProx > 0 && kmAtual > 0 ? kmProx - kmAtual : null;
+        const horasRestantes = horasProx > 0 && horasAtual > 0 ? horasProx - horasAtual : null;
+        const classeKmRestante = kmRestante === null ? '' : kmRestante < 0 ? 'prazo-vermelho' : (statusPrazo?.classe || 'prazo-verde');
+        const classeHorasRestantes = horasRestantes === null ? '' : horasRestantes < 0 ? 'prazo-vermelho' : (statusPrazo?.classe || 'prazo-verde');
+        const textoKmRestante = kmRestante === null ? '' : kmRestante >= 0 ? `Faltam ${new Intl.NumberFormat('pt-BR').format(kmRestante)} km` : `Passou ${new Intl.NumberFormat('pt-BR').format(Math.abs(kmRestante))} km`;
+        const textoHorasRestantes = horasRestantes === null ? '' : horasRestantes >= 0 ? `Faltam ${new Intl.NumberFormat('pt-BR').format(horasRestantes)} h` : `Passou ${new Intl.NumberFormat('pt-BR').format(Math.abs(horasRestantes))} h`;
         const tituloManutencao = obterTituloManutencao(m);
         const descricaoManutencao = obterDescricaoManutencao(m);
         const valorFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(m.valor || 0);
@@ -743,7 +749,7 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="clock" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
-                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span>${m.proxima_data ? `<span class="block text-[10px] text-slate-500 mt-0.5">${formatarDataBRLocal(m.proxima_data)}</span><span class="prazo-status ${statusPrazo.classe} mt-1">${textoTempo}</span>` : ''}</div>
+                <div><span class="text-slate-400 text-[10px] block">Próxima manutenção</span><span class="font-extrabold text-slate-900 text-xs">${textoProxKmHoras}</span>${m.proxima_data ? `<span class="block text-[10px] text-slate-500 mt-0.5">${formatarDataBRLocal(m.proxima_data)}</span>` : ''}<div class="flex flex-wrap gap-1.5 mt-1.5">${textoKmRestante ? `<span class="prazo-status ${classeKmRestante}">${textoKmRestante}</span>` : ''}${textoHorasRestantes ? `<span class="prazo-status ${classeHorasRestantes}">${textoHorasRestantes}</span>` : ''}${textoTempo ? `<span class="prazo-status ${statusPrazo.classe}">${textoTempo}</span>` : ''}</div></div>
               </div>
               <div class="flex items-start gap-2.5">
                 <i data-lucide="dollar-sign" class="w-4 h-4 text-slate-600 shrink-0 mt-0.5"></i>
