@@ -546,40 +546,48 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
 
             await sbClient.from('veiculos').update(payloadVeic).eq('id', veiculoAchado.id).eq('ambiente', ambienteAtual);
 
-            // 2. ATUALIZA NA MANUTENÇÃO JÁ EXISTENTE DESTE CAMINHÃO (NÃO CRIA NOVO CARTÃO!)
-            const { data: manutsExistentes } = await sbClient
+            // 2. Atualiza somente o acompanhamento da PREVENTIVA mais recente.
+            // Corretivas são registros históricos: nunca alterar o KM/horímetro delas pelo chat.
+            const { data: manutsExistentes, error: erroManuts } = await sbClient
               .from('manutencoes')
               .select('*')
               .eq('veiculo_id', veiculoAchado.id)
               .eq('ambiente', ambienteAtual)
               .order('data_manutencao', { ascending: false });
 
-            // Se existe manutenção desse caminhão (como a do Pipa), atualiza nela!
-            if (manutsExistentes && manutsExistentes.length > 0) {
-              const manutAlvo = manutsExistentes[0];
-              let metaManut = {};
-              if (manutAlvo.observacoes) {
-                try { metaManut = JSON.parse(manutAlvo.observacoes); } catch(e) {}
+            if (erroManuts) throw erroManuts;
+
+            const manutPreventiva = (manutsExistentes || []).find(m =>
+              /^\s*\[PREVENTIVA\s*\|/i.test(m.descricao_servico || '') ||
+              /^\s*\[PREVENTIVA\]/i.test(m.descricao_servico || '')
+            );
+
+            if (manutPreventiva) {
+              let metaPrev = {};
+              if (manutPreventiva.observacoes) {
+                try { metaPrev = JSON.parse(manutPreventiva.observacoes); } catch(e) {}
               }
-              if (kmNovo > 0) metaManut.km_atual = kmNovo;
-              if (horasNovas > 0) metaManut.horas_atual = horasNovas;
+              // Atualiza os campos de leitura usados no cálculo do restante,
+              // sem sobrescrever km_horimetro (leitura histórica da realização).
+              if (kmNovo > 0) metaPrev.km_atual = kmNovo;
+              if (horasNovas > 0) metaPrev.horas_atual = horasNovas;
 
-              const payloadManut = {
-                observacoes: JSON.stringify(metaManut)
-              };
-              if (kmNovo > 0) payloadManut.km_horimetro = kmNovo;
-
-              await sbClient.from('manutencoes').update(payloadManut).eq('id', manutAlvo.id).eq('ambiente', ambienteAtual);
+              const { error: erroPrev } = await sbClient
+                .from('manutencoes')
+                .update({ observacoes: JSON.stringify(metaPrev) })
+                .eq('id', manutPreventiva.id)
+                .eq('ambiente', ambienteAtual);
+              if (erroPrev) throw erroPrev;
             }
 
             // Recarrega os dados do banco imediatamente
             await carregarTudoDoBanco();
 
-            return `✅ <b>Manutenção Existente Atualizada com Sucesso!</b><br><br>` +
+            return `✅ <b>Leitura do veículo atualizada!</b><br><br>` +
                    `🚛 <b>Veículo:</b> ${veiculoAchado.nome} (${veiculoAchado.placa})<br>` +
-                   (kmNovo > 0 ? `⏱️ <b>KM Atualizado:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
-                   (horasNovas > 0 ? `⏳ <b>Horímetro Atualizado:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
-                   `🟢 <i>Nenhum cartão novo criado: o KM e as Horas foram gravados diretamente no cartão existente do seu caminhão!</i>`;
+                   (kmNovo > 0 ? `⏱️ <b>KM atual:</b> ${new Intl.NumberFormat('pt-BR').format(kmNovo)} km<br>` : '') +
+                   (horasNovas > 0 ? `⏳ <b>Horímetro atual:</b> ${new Intl.NumberFormat('pt-BR').format(horasNovas)} h<br>` : '') +
+                   (manutPreventiva ? `🟢 <i>Acompanhamento da preventiva atualizado. O histórico das corretivas foi preservado.</i>` : `ℹ️ <i>Não encontrei uma preventiva cadastrada para atualizar. O histórico das manutenções foi preservado.</i>`);
           }
         }
 
