@@ -517,15 +517,20 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
         const { data: todosVeiculos } = await sbClient.from('veiculos').select('*').eq('ambiente', ambienteAtual);
         const listaVeics = todosVeiculos || veiculosCache;
 
-        let veiculoAchado = null;
-        for (const v of listaVeics) {
-          if (v.placa && normalizarPlaca(textoUpper).includes(normalizarPlaca(v.placa))) {
-            veiculoAchado = v;
-            break;
-          }
+        // Aceita placa completa ou trecho da placa (ex.: SYW 11008km ou 9B50 11008km).
+        const textoSemLeituras = textoUpper.replace(/\d[\d.,]*\s*(?:KM|K|QUILOMETROS|HRS?|HORAS|HORIMETRO)\b/gi, ' ');
+        const fragmentosPlaca = (textoSemLeituras.match(/[A-Z0-9]{3,}/g) || []).map(normalizarPlaca).filter(Boolean);
+        const veiculosCompativeis = listaVeics.filter(v => {
+          const placa = normalizarPlaca(v.placa);
+          return placa && fragmentosPlaca.some(f => placa.includes(f));
+        });
+        const veiculoAchado = veiculosCompativeis.length === 1 ? veiculosCompativeis[0] : null;
+
+        if (veiculosCompativeis.length > 1) {
+          return `⚠️ Encontrei mais de um veículo com esse trecho de placa: <b>${veiculosCompativeis.map(v => `${v.nome} (${v.placa})`).join(', ')}</b>.<br>Informe um trecho maior da placa para identificar com segurança.`;
         }
 
-        // Se encontrou o caminhão pela placa
+        // Se encontrou exatamente um veículo pela placa completa ou parcial
         if (veiculoAchado) {
           const matchKm = textoLimpo.match(/(?:^|[\s,;])(\d[\d\.\,]*)\s*(km|k|quilometros)\b/i);
           const matchHoras = textoLimpo.match(/(?:^|[\s,;])(\d[\d\.\,]*)\s*(h|hrs|horas|horimetro)\b/i);
@@ -859,7 +864,11 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
       const sel = document.getElementById('m-veic');
       sel.innerHTML = veiculosCache.map(v => `<option value="${v.id}" data-atual="${v.km_horimetro_atual || 0}">${v.nome} (${v.placa || 'S/P'})</option>`).join('');
 
-      aoTrocarVeiculoManutencao();
+      // Nova manutenção começa com KM/horímetro atual e próximo zerados.
+      ['m-km-atual', 'm-km-prox', 'm-horas-atual', 'm-horas-prox'].forEach(id => {
+        document.getElementById(id).value = 0;
+      });
+      calcularRestanteTudo();
       document.getElementById('modal-manutencao-custom').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -878,14 +887,10 @@ body.dark-mode [id*="quilometragem"],body.dark-mode [id*="horimetro"]{color:#f4f
     }
 
     function aoTrocarVeiculoManutencao() {
-      const sel = document.getElementById('m-veic');
-      const opt = sel.options[sel.selectedIndex];
-      const val = parseFloat(opt?.getAttribute('data-atual') || 0);
-
-      document.getElementById('m-km-atual').value = val;
-      document.getElementById('m-km-prox').value = val + 10000;
-      document.getElementById('m-horas-atual').value = val > 0 ? Math.floor(val / 25) : 0;
-      document.getElementById('m-horas-prox').value = (parseFloat(document.getElementById('m-horas-atual').value) || 0) + 250;
+      // Não herda leituras nem previsões ao trocar o veículo no formulário novo.
+      ['m-km-atual', 'm-km-prox', 'm-horas-atual', 'm-horas-prox'].forEach(id => {
+        document.getElementById(id).value = 0;
+      });
       calcularRestanteTudo();
     }
 
